@@ -3,7 +3,7 @@ import SwiftUI
 /// "What's new" — shown once after updating to a version with notable changes.
 enum WhatsNew {
     /// Bump when there is a new list to show.
-    static let current = "1.3"
+    static let current = "1.4"
     private static let key = "seeli.whatsNewSeen"
 
     static var isPending: Bool { UserDefaults.standard.string(forKey: key) != current }
@@ -11,13 +11,12 @@ enum WhatsNew {
 
     struct Item: Identifiable { var id: String; var icon: String }
     static let items: [Item] = [
-        Item(id: "comments", icon: "bubble.left.and.bubble.right"),
-        Item(id: "audience", icon: "star"),
-        Item(id: "requests", icon: "person.badge.plus"),
-        Item(id: "connect", icon: "person.2"),
-        Item(id: "once", icon: "eye"),
-        Item(id: "dark", icon: "moon"),
-        Item(id: "gestures", icon: "hand.draw"),
+        Item(id: "live", icon: "livephoto"),
+        Item(id: "future", icon: "envelope"),
+        Item(id: "tags", icon: "person.2"),
+        Item(id: "mute", icon: "bell.slash"),
+        Item(id: "notify", icon: "bubble.left.and.bubble.right"),
+        Item(id: "limit", icon: "calendar"),
     ]
 }
 

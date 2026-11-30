@@ -334,7 +334,7 @@
 "settings.terms" = "利用規約";
 "settings.privacyPolicy" = "プライバシーポリシー";
 "whatsnew.title" = "新機能";
-"whatsnew.subtitle" = "SEELI 1.3 — みなさんの声から生まれた変更です。";
+"whatsnew.subtitle" = "SEELI 1.4 — みなさんの声から生まれた変更です。";
 "whatsnew.comments.title" = "コメントが会話に";
 "whatsnew.comments.body" = "何度でもコメントでき、返信し合えます。基本は投稿者だけに表示。サークルに公開するには投稿者の承認が必要です。";
 "whatsnew.audience.title" = "親しい友達と、選んだ人";
@@ -384,3 +384,17 @@
 "mute.toggle.hint" = "この人が新しい瞬間をシェアしても通知しません。Let's connectには表示されます。";
 "error.daily_limit" = "今日の投稿上限に達しました。写真は明日投稿されます。";
 "error.live_too_large" = "Live Photoの動画が大きすぎます。";
+
+/* What's new 1.4 */
+"whatsnew.live.title" = "Live Photo";
+"whatsnew.live.body" = "カメラでLive Photoが撮れます（右上のボタン）。写真を長押しすると動く瞬間が見られます。";
+"whatsnew.future.title" = "未来の自分へ";
+"whatsnew.future.body" = "ひとことの下の「…」から、自分へのメッセージを書けます。写真が戻ってきたときに読めて、見られるのはあなただけです。";
+"whatsnew.tags.title" = "誰に見えるかがわかる";
+"whatsnew.tags.body" = "それぞれの瞬間に、サークル・親しい友達・選んだ人のどれにシェアされたかが表示されます。";
+"whatsnew.mute.title" = "友達ごとに通知をオフ";
+"whatsnew.mute.body" = "友達のページから、その人の新しい瞬間の通知をオフにできます。";
+"whatsnew.notify.title" = "通知から正しい場所へ";
+"whatsnew.notify.body" = "コメントの通知をタップするとその投稿がすぐ開き、新しいコメントもアプリを開き直さずに表示されます。";
+"whatsnew.limit.title" = "お試し：1日に数件まで";
+"whatsnew.limit.body" = "1日にシェアは5件、自分だけの記録は10件まで投稿できます。1週間後にご意見をうかがいます。";

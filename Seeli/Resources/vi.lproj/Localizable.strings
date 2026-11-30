@@ -334,7 +334,7 @@
 "settings.terms" = "Điều khoản sử dụng";
 "settings.privacyPolicy" = "Chính sách quyền riêng tư";
 "whatsnew.title" = "Có gì mới?";
-"whatsnew.subtitle" = "SEELI 1.3 — những thay đổi từ góp ý của các bạn.";
+"whatsnew.subtitle" = "SEELI 1.4 — những thay đổi từ góp ý của các bạn.";
 "whatsnew.comments.title" = "Bình luận thành cuộc trò chuyện";
 "whatsnew.comments.body" = "Bình luận bao nhiêu lần cũng được và trả lời nhau. Mặc định chỉ chủ ảnh thấy; muốn cả circle thấy thì chủ ảnh duyệt.";
 "whatsnew.audience.title" = "Bạn thân và Chọn người";
@@ -384,3 +384,17 @@
 "mute.toggle.hint" = "Không nhận thông báo khi người này chia sẻ khoảnh khắc mới. Bạn vẫn thấy ảnh trong Let's connect.";
 "error.daily_limit" = "Bạn đã dùng hết lượt đăng hôm nay. Ảnh sẽ được đăng vào ngày mai.";
 "error.live_too_large" = "Video Live Photo quá lớn.";
+
+/* What's new 1.4 */
+"whatsnew.live.title" = "Live Photo";
+"whatsnew.live.body" = "Camera chụp Live Photo (nút ở góc phải trên). Giữ vào ảnh để xem khoảnh khắc chuyển động.";
+"whatsnew.future.title" = "Gửi đến bản thân ở tương lai";
+"whatsnew.future.body" = "Bấm “…” dưới ô cảm nghĩ để viết một suy nghĩ cho chính mình. Bạn sẽ đọc lại khi bức ảnh trở về, và chỉ mình bạn thấy.";
+"whatsnew.tags.title" = "Biết ai được xem";
+"whatsnew.tags.body" = "Mỗi khoảnh khắc ghi rõ được chia sẻ với vòng bạn bè, bạn thân hay người được chọn.";
+"whatsnew.mute.title" = "Tắt thông báo theo từng bạn";
+"whatsnew.mute.body" = "Trong trang của một người bạn, bạn có thể tắt thông báo khoảnh khắc mới của người đó.";
+"whatsnew.notify.title" = "Thông báo mở đúng chỗ";
+"whatsnew.notify.body" = "Bấm vào thông báo bình luận là mở ngay bài viết, và bình luận mới hiện ra không cần mở lại app.";
+"whatsnew.limit.title" = "Thử nghiệm: vài khoảnh khắc mỗi ngày";
+"whatsnew.limit.body" = "Mỗi ngày bạn chia sẻ được 5 khoảnh khắc và lưu riêng 10 khoảnh khắc. Chúng mình sẽ hỏi ý kiến bạn sau một tuần.";
