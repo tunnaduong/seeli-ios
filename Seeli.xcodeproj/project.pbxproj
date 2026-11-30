@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01F506674D45EDDD06815B6D /* LivePhotoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E47D2A2A0FF92102516446 /* LivePhotoView.swift */; };
 		070C47A6B78A723E708ADBB8 /* SwipeBack.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACA70FEFAA3EBBD4092D65BD /* SwipeBack.swift */; };
 		0AC2B2F74299164151279FE4 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 338BAD41E90D1D2F0D50C771 /* APIClient.swift */; };
 		0C56EF6E73BA64743465D2E4 /* Landscape.swift in Sources */ = {isa = PBXBuildFile; fileRef = C898ADAA47FFA66419A2144E /* Landscape.swift */; };
@@ -110,6 +111,7 @@
 		BF9D216744D3BA5AE8BBE692 /* VerticalText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerticalText.swift; sourceTree = "<group>"; };
 		C898ADAA47FFA66419A2144E /* Landscape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Landscape.swift; sourceTree = "<group>"; };
 		CE47FA8553EB5F5F22504563 /* Seeli.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Seeli.entitlements; sourceTree = "<group>"; };
+		D4E47D2A2A0FF92102516446 /* LivePhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivePhotoView.swift; sourceTree = "<group>"; };
 		E2E4C4233A1D64BBDE741D4A /* Seeli.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Seeli.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		ECE1651CFB7CA6855BE58724 /* AuthViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViews.swift; sourceTree = "<group>"; };
 		F066D316ED2DB2BA573370E9 /* SeeliWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SeeliWidget.entitlements; sourceTree = "<group>"; };
@@ -232,6 +234,7 @@
 			children = (
 				8CC06D08B8D27143772F4AA2 /* Components.swift */,
 				C898ADAA47FFA66419A2144E /* Landscape.swift */,
+				D4E47D2A2A0FF92102516446 /* LivePhotoView.swift */,
 				52DAA7E7A52472945AC0DF12 /* SocialButtons.swift */,
 				ACA70FEFAA3EBBD4092D65BD /* SwipeBack.swift */,
 			);
@@ -370,6 +373,7 @@
 				FE79B44DDF9A1A2F42671146 /* HomeView.swift in Sources */,
 				B4614E58982276CE8F6D1555 /* L10n.swift in Sources */,
 				0C56EF6E73BA64743465D2E4 /* Landscape.swift in Sources */,
+				01F506674D45EDDD06815B6D /* LivePhotoView.swift in Sources */,
 				AB869E6A0A63B7362839014C /* MemoriesView.swift in Sources */,
 				D81018EE68796BD861A16B2D /* Models.swift in Sources */,
 				4DE30E3E767F133117DCD00D /* OncePhotoViewer.swift in Sources */,

@@ -72,6 +72,8 @@ extension Notification.Name {
     static let seeliDeviceToken = Notification.Name("seeli.deviceToken")
     static let seeliOpenConnect = Notification.Name("seeli.openConnect")
     static let seeliOpenComments = Notification.Name("seeli.openComments")
+    /// New comments arrived for a moment (object: moment id, or nil for any). Open threads reload.
+    static let seeliCommentsChanged = Notification.Name("seeli.commentsChanged")
     static let seeliOpenFriend = Notification.Name("seeli.openFriend")
     static let seeliOpenRequests = Notification.Name("seeli.openRequests")
 }
@@ -91,9 +93,16 @@ final class SeeliAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificatio
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {}
 
-    /// Show banners while the app is open too.
+    /// Show banners while the app is open too, and pull the new comments in right away.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async
-        -> UNNotificationPresentationOptions { [.banner, .sound, .list] }
+        -> UNNotificationPresentationOptions {
+        let info = notification.request.content.userInfo
+        if ["comment", "comment_reply"].contains(info["type"] as? String ?? "") {
+            let id = info["momentId"] as? String
+            await MainActor.run { NotificationCenter.default.post(name: .seeliCommentsChanged, object: id) }
+        }
+        return [.banner, .sound, .list]
+    }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let info = response.notification.request.content.userInfo

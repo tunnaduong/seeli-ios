@@ -21,6 +21,8 @@ final class AppStore {
     var friendPosts: [FriendPost] = []
     /// Friends' photos opened in this visit to Let's connect. Memory only, never saved.
     var onceImages: [String: UIImage] = [:]
+    /// Live Photo videos of friends' once-only photos (temporary files, removed with the photos).
+    var onceLive: [String: URL] = [:]
     var blocked: [PublicUser] = []
     var outbox: [PendingUpload] = []
     /// Comments on my photos, answers to my comments, friend requests (last 30 days).
@@ -55,6 +57,8 @@ final class AppStore {
     /// A friend's post whose comments should open in Let's connect.
     var pendingThreadPost: String?
     var isSyncing = false
+    /// A refresh asked for while one was running: run once more right after.
+    @ObservationIgnored private var refreshQueued = false
     /// True right after sign-up, so the "account created" screen shows before entering.
     var welcomePending = false
     var lastError: String?
@@ -115,7 +119,11 @@ final class AppStore {
         }
         NotificationCenter.default.addObserver(forName: .seeliOpenComments, object: nil, queue: .main) { [weak self] note in
             guard let self, self.isLoggedIn else { return }
-            self.openComments(momentID: note.object as? String)
+            let id = note.object as? String
+            Task { await self.openCommentsFresh(momentID: id) }
+        }
+        NotificationCenter.default.addObserver(forName: .seeliCommentsChanged, object: nil, queue: .main) { [weak self] _ in
+            guard let self, self.isLoggedIn else { return }
             Task { await self.refresh() }
         }
         NotificationCenter.default.addObserver(forName: .seeliOpenRequests, object: nil, queue: .main) { [weak self] _ in
@@ -338,9 +346,16 @@ final class AppStore {
 
     /// Pull everything from the server and flush the outbox.
     func refresh() async {
-        guard isLoggedIn, !isSyncing else { return }
+        guard isLoggedIn else { return }
+        if isSyncing { refreshQueued = true; return }
         isSyncing = true
-        defer { isSyncing = false }
+        defer {
+            isSyncing = false
+            if refreshQueued {
+                refreshQueued = false
+                Task { await refresh() }
+            }
+        }
         await flushOutbox()
         async let meReq = try? api.request("GET", "me", as: UserAccount.self)
         async let momentsReq = try? api.request("GET", "moments", as: [Moment].self)
@@ -397,9 +412,10 @@ final class AppStore {
         return (pending + moments).sorted { $0.createdAt > $1.createdAt }
     }
 
-    func startDraft(imageData: Data?) {
+    func startDraft(imageData: Data?, liveVideo: URL? = nil) {
         draft = Draft()
         draft.imageData = imageData
+        draft.liveVideo = liveVideo
         draft.capturedAt = Date()
         draft.audience = defaultAudience
         if draft.audience == .closeFriends && !friends.contains(where: \.isClose) { draft.audience = .circle }
@@ -414,8 +430,15 @@ final class AppStore {
                               audience: draft.audience,
                               createdAt: draft.capturedAt,
                               demo: demoMode && serverAllowsDemo,
-                              recipients: draft.audience == .selected ? draft.recipients : nil)
+                              recipients: draft.audience == .selected ? draft.recipients : nil,
+                              futureNote: draft.futureNote.trimmingCharacters(in: .whitespacesAndNewlines),
+                              hasLive: draft.liveVideo != nil)
         try? PhotoPrep.jpeg(data).write(to: Self.outboxDir.appendingPathComponent("\(p.id).jpg"), options: .atomic)
+        if let live = draft.liveVideo {
+            let dest = Self.outboxDir.appendingPathComponent("\(p.id).mov")
+            try? FileManager.default.removeItem(at: dest)
+            try? FileManager.default.moveItem(at: live, to: dest)
+        }
         outbox.append(p)
         draft = Draft()
         save()
@@ -440,9 +463,15 @@ final class AppStore {
                 outbox.removeAll { $0.id == p.id }
                 continue
             }
+            let liveFile = Self.outboxDir.appendingPathComponent("\(p.id).mov")
+            let live = p.hasLive == true ? try? Data(contentsOf: liveFile) : nil
             let moment: Moment
             do {
-                moment = try await api.uploadMoment(p, jpeg: jpeg)
+                moment = try await api.uploadMoment(p, jpeg: jpeg, live: live)
+            } catch let e as APIError where e.code == "daily_limit" {
+                // Over today's limit: keep it, it goes up tomorrow.
+                lastError = e.errorDescription
+                break
             } catch let e as APIError where e.code == "recipients_required" {
                 // The chosen people are no longer friends: keep the photo private instead of retrying forever.
                 if let i = outbox.firstIndex(where: { $0.id == p.id }) {
@@ -455,6 +484,7 @@ final class AppStore {
                 break // offline: try later
             }
             try? FileManager.default.removeItem(at: file)
+            try? FileManager.default.removeItem(at: liveFile)
             outbox.removeAll { $0.id == p.id }
             moments.insert(moment, at: 0)
             if notificationsEnabled { NotificationService.scheduleReunion(id: moment.id, at: moment.revealAt) }
@@ -579,6 +609,16 @@ final class AppStore {
         save()
     }
 
+    /// From a notification: open right away when the post is known, otherwise fetch first
+    /// (a brand-new post or comment is not in the local lists yet). Open comment sheets reload too.
+    func openCommentsFresh(momentID: String?) async {
+        let known = momentID.map { id in moments.contains { $0.id == id } || friendPosts.contains { $0.id == id } } ?? true
+        if known { openComments(momentID: momentID) }
+        await pullRefresh()
+        if !known { openComments(momentID: momentID) }
+        NotificationCenter.default.post(name: .seeliCommentsChanged, object: momentID)
+    }
+
     /// Opens a moment's comments: my own photo in Memories, a friend's in Let's connect.
     func openComments(momentID: String?) {
         guard let momentID else { path = [.connect]; return }
@@ -689,6 +729,43 @@ final class AppStore {
         }
     }
 
+    func setMuted(_ id: String, _ muted: Bool) async {
+        guard let i = friends.firstIndex(where: { $0.id == id }) else { return }
+        friends[i].muted = muted
+        save()
+        if let f = await attempt({ try await api.request("PATCH", "friends/\(id)", body: ["muted": muted], as: Friend.self) }),
+           let j = friends.firstIndex(where: { $0.id == id }) {
+            friends[j] = f
+            save()
+        }
+    }
+
+    // MARK: Posting limit (experiment)
+
+    struct DailyLimits: Decodable {
+        struct Group: Decodable { var limit: Int; var used: Int }
+        var enabled: Bool
+        var donateUrl: String
+        var shared: Group
+        var `private`: Group
+
+        func group(for audience: Audience) -> Group { audience == .onlyMe ? `private` : shared }
+        func isFull(_ audience: Audience) -> Bool {
+            let g = group(for: audience)
+            return enabled && g.used >= g.limit
+        }
+    }
+
+    /// Today's limits. nil when offline or on an older server (then the server decides at upload).
+    func dailyLimits() async -> DailyLimits? {
+        guard var l = try? await api.request("GET", "limits", as: DailyLimits.self) else { return nil }
+        // Photos still waiting in the outbox count too.
+        let waiting = outbox.filter { Calendar.current.isDateInToday($0.createdAt) }
+        l.shared.used += waiting.filter { $0.audience != .onlyMe }.count
+        l.private.used += waiting.filter { $0.audience == .onlyMe }.count
+        return l
+    }
+
     func updateMemo(_ id: String, memo: String) async {
         guard let i = friends.firstIndex(where: { $0.id == id }) else { return }
         friends[i].memo = memo
@@ -721,7 +798,8 @@ final class AppStore {
         await attempt({ try await api.request("POST", "reports", body: ["userId": id, "reason": "user_report"]) }) != nil
     }
 
-    private struct ViewResponse: Decodable { var photoUrl: String; var viewedAt: Date }
+    private struct ViewResponse: Decodable { var photoUrl: String; var liveUrl: String?; var viewedAt: Date }
+    @ObservationIgnored private var pendingLiveURL: [String: URL] = [:]
 
     /// Opens a friend's photo. The server records the view, so it works only once.
     func openOncePhoto(postID: String) async -> URL? {
@@ -729,6 +807,7 @@ final class AppStore {
             let r = try await api.request("POST", "moments/\(postID)/view", as: ViewResponse.self)
             lastError = nil
             markViewed(postID, at: r.viewedAt)
+            if let live = r.liveUrl.flatMap(URL.init(string:)) { pendingLiveURL[postID] = live }
             return URL(string: r.photoUrl)
         } catch let e as APIError where e.code == "already_viewed" {
             markViewed(postID, at: Date())
@@ -750,13 +829,28 @@ final class AppStore {
             if let (data, resp) = try? await session.data(for: req),
                (resp as? HTTPURLResponse)?.statusCode == 200, let img = UIImage(data: data) {
                 onceImages[postID] = img
+                await loadOnceLive(postID: postID, session: session)
                 return
             }
             if attempt < 2 { try? await Task.sleep(for: .seconds(1)) }
         }
     }
 
-    func forgetOncePhotos() { onceImages.removeAll() }
+    /// The Live Photo video of a once-only photo: kept in a temporary file only while it is on screen.
+    private func loadOnceLive(postID: String, session: URLSession) async {
+        guard let url = pendingLiveURL.removeValue(forKey: postID),
+              let (data, resp) = try? await session.data(from: url),
+              (resp as? HTTPURLResponse)?.statusCode == 200 else { return }
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("once-\(UUID().uuidString).mov")
+        if (try? data.write(to: file, options: .completeFileProtection)) != nil { onceLive[postID] = file }
+    }
+
+    func forgetOncePhotos() {
+        onceImages.removeAll()
+        for file in onceLive.values { try? FileManager.default.removeItem(at: file) }
+        onceLive.removeAll()
+        pendingLiveURL.removeAll()
+    }
 
     private func markViewed(_ postID: String, at date: Date) {
         guard let i = friendPosts.firstIndex(where: { $0.id == postID }), friendPosts[i].viewedAt == nil else { return }

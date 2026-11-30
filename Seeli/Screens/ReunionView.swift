@@ -8,7 +8,10 @@ struct ReunionView: View {
     @State private var reflection = ""
     @State private var saved = false
     @State private var image: UIImage?
+    @State private var liveURL: URL?
     @State private var loading = true
+    /// A saved reflection is shown as text; tap Edit to change it.
+    @State private var editingReflection = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -27,9 +30,7 @@ struct ReunionView: View {
                         .frame(height: 380)
                         .overlay {
                             if let image {
-                                Image(uiImage: image)
-                                    .resizable()
-                                    .scaledToFill()
+                                LivePhotoView(image: image, video: revealed ? liveURL : nil)
                                     .blur(radius: revealed ? 0 : 30)
                                     .opacity(revealed ? 1 : 0.4)
                                     .scaleEffect(revealed ? 1 : 1.08)
@@ -62,24 +63,61 @@ struct ReunionView: View {
                         .padding(.top, 14)
                         .opacity(revealed ? 1 : 0)
 
+                        if let future = moment.futureNote, !future.isEmpty {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Label(t("future.title"), systemImage: "envelope.open")
+                                    .font(.system(size: 11, weight: .medium)).foregroundStyle(Color.seeliGreen)
+                                Text(future).font(.system(size: 15)).foregroundStyle(Color.seeliInk)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(t("future.onlyYou")).font(.system(size: 11)).foregroundStyle(Color.seeliMuted)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(18)
+                            .seeliCard(radius: 18)
+                            .padding(.top, 14)
+                            .opacity(revealed ? 1 : 0)
+                        }
+
                         VStack(alignment: .leading, spacing: 12) {
                             Text(t("reunion.now")).font(.system(size: 18, weight: .semibold)).foregroundStyle(Color.seeliInk)
-                            Text(t("reunion.now.hint")).font(.system(size: 12)).foregroundStyle(Color.seeliMuted)
-                            TextField(t("reunion.placeholder"), text: $reflection, axis: .vertical)
-                                .lineLimit(3...6)
-                                .focused($focused)
-                                .padding(14)
-                                .seeliCard(radius: 14)
-                            Button(saved ? t("reunion.saved") : t("reunion.save")) {
-                                focused = false
-                                Task {
-                                    if await store.saveReflection(momentID, text: reflection) {
-                                        withAnimation { saved = true }
+                            if saved && !editingReflection {
+                                // Read back what I wrote when the photo came back.
+                                VStack(alignment: .leading, spacing: 10) {
+                                    Text(reflection).font(.system(size: 15)).foregroundStyle(Color.seeliInk)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                    HStack {
+                                        if let at = moment.reunitedAt {
+                                            Text(DateText.stamp(at)).font(.system(size: 11)).foregroundStyle(Color.seeliMuted)
+                                        }
+                                        Spacer()
+                                        Button(t("reunion.edit")) {
+                                            editingReflection = true
+                                            focused = true
+                                        }
+                                        .font(.system(size: 13, weight: .medium)).foregroundStyle(Color.seeliGreen)
                                     }
                                 }
+                                .padding(16)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .seeliCard(radius: 14)
+                            } else {
+                                Text(t("reunion.now.hint")).font(.system(size: 12)).foregroundStyle(Color.seeliMuted)
+                                TextField(t("reunion.placeholder"), text: $reflection, axis: .vertical)
+                                    .lineLimit(3...6)
+                                    .focused($focused)
+                                    .padding(14)
+                                    .seeliCard(radius: 14)
+                                Button(t("reunion.save")) {
+                                    focused = false
+                                    Task {
+                                        if await store.saveReflection(momentID, text: reflection) {
+                                            withAnimation { saved = true; editingReflection = false }
+                                        }
+                                    }
+                                }
+                                .buttonStyle(PrimaryButtonStyle(enabled: !reflection.isEmpty))
+                                .disabled(reflection.isEmpty)
                             }
-                            .buttonStyle(PrimaryButtonStyle(enabled: !reflection.isEmpty))
-                            .disabled(reflection.isEmpty)
                         }
                         .padding(.top, 28)
                         .opacity(revealed ? 1 : 0)
@@ -98,6 +136,7 @@ struct ReunionView: View {
                        let (data, _) = try? await URLSession.shared.data(from: url) {
                         image = UIImage(data: data)
                     }
+                    liveURL = fresh.liveUrl.flatMap(URL.init(string:))
                     loading = false
                     if first {
                         withAnimation(.easeInOut(duration: 2.2).delay(0.4)) { revealed = true }
@@ -105,7 +144,7 @@ struct ReunionView: View {
                         revealed = true
                     }
                 }
-                .onChange(of: reflection) { _, _ in saved = false }
+                .onChange(of: reflection) { _, _ in if editingReflection || !saved { saved = false } }
             } else {
                 Spacer()
                 Text(t("friend.gone")).foregroundStyle(Color.seeliMuted)

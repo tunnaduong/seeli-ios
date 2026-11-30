@@ -6,9 +6,17 @@ final class CameraController: NSObject, ObservableObject, AVCapturePhotoCaptureD
     private let output = AVCapturePhotoOutput()
     private let queue = DispatchQueue(label: "seeli.camera")
     private var configured = false
-    private var completion: ((Data?) -> Void)?
+    private var completion: ((Data?, URL?) -> Void)?
+    private var photoData: Data?
+    private var liveURL: URL?
 
     @Published var state: State = .loading
+    /// This camera can take Live Photos.
+    @Published var liveSupported = false
+    /// The user's choice (kept between launches).
+    @Published var liveOn = UserDefaults.standard.object(forKey: "seeli.liveOn") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(liveOn, forKey: "seeli.liveOn") }
+    }
     enum State { case loading, ready, denied, unavailable }
 
     @MainActor
@@ -28,6 +36,10 @@ final class CameraController: NSObject, ObservableObject, AVCapturePhotoCaptureD
             session.sessionPreset = .photo
             if session.canAddInput(input) { session.addInput(input) }
             if session.canAddOutput(output) { session.addOutput(output) }
+            if output.isLivePhotoCaptureSupported {
+                output.isLivePhotoCaptureEnabled = true
+                liveSupported = true
+            }
             session.commitConfiguration()
             configured = true
         }
@@ -41,15 +53,33 @@ final class CameraController: NSObject, ObservableObject, AVCapturePhotoCaptureD
         queue.async { if session.isRunning { session.stopRunning() } }
     }
 
-    func capture(_ completion: @escaping (Data?) -> Void) {
+    /// Calls back with the photo and, for a Live Photo, the short video (a temporary .mov).
+    func capture(_ completion: @escaping (Data?, URL?) -> Void) {
         self.completion = completion
-        output.capturePhoto(with: AVCapturePhotoSettings(), delegate: self)
+        photoData = nil
+        liveURL = nil
+        let settings = AVCapturePhotoSettings()
+        if liveSupported && liveOn && output.isLivePhotoCaptureEnabled {
+            settings.livePhotoMovieFileURL = FileManager.default.temporaryDirectory
+                .appendingPathComponent("live-\(UUID().uuidString).mov")
+        }
+        output.capturePhoto(with: settings, delegate: self)
     }
 
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
-        let data = photo.fileDataRepresentation()
+        photoData = photo.fileDataRepresentation()
+    }
+
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingLivePhotoToMovieFileAt outputFileURL: URL,
+                     duration: CMTime, photoDisplayTime: CMTime, resolvedSettings: AVCaptureResolvedPhotoSettings, error: Error?) {
+        if error == nil { liveURL = outputFileURL }
+    }
+
+    /// Called last, after the photo and the Live Photo video are both done.
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings, error: Error?) {
+        let data = photoData, live = liveURL
         DispatchQueue.main.async {
-            self.completion?(data)
+            self.completion?(data, live)
             self.completion = nil
         }
     }
@@ -133,7 +163,18 @@ struct CameraView: View {
                     Spacer()
                     Text("SEELI").font(.system(size: 13, weight: .semibold)).tracking(2).foregroundStyle(.white.opacity(0.8))
                     Spacer()
-                    Color.clear.frame(width: 44, height: 44)
+                    if camera.liveSupported {
+                        Button { camera.liveOn.toggle() } label: {
+                            Image(systemName: camera.liveOn ? "livephoto" : "livephoto.slash")
+                                .font(.system(size: 18, weight: .medium))
+                                .foregroundStyle(camera.liveOn ? Color.seeliSun : .white)
+                                .frame(width: 44, height: 44)
+                                .background(Circle().fill(.white.opacity(0.12)))
+                        }
+                        .accessibilityLabel(camera.liveOn ? t("live.off") : t("live.on"))
+                    } else {
+                        Color.clear.frame(width: 44, height: 44)
+                    }
                 }
                 .padding(.horizontal, 20)
                 Spacer()
@@ -172,8 +213,8 @@ struct CameraView: View {
 
     private func shoot() {
         busy = true
-        let finish: (Data?) -> Void = { data in
-            store.startDraft(imageData: data ?? PlaceholderPhoto.make())
+        let finish: (Data?, URL?) -> Void = { data, live in
+            store.startDraft(imageData: data ?? PlaceholderPhoto.make(), liveVideo: data == nil ? nil : live)
             withAnimation(.easeIn(duration: 0.3)) { released = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                 camera.stop()
@@ -191,7 +232,7 @@ struct CameraView: View {
         if camera.state == .ready {
             camera.capture(finish)
         } else {
-            finish(nil)
+            finish(nil, nil)
         }
     }
 

@@ -5,6 +5,7 @@ import SwiftUI
 /// (after the owner approves it). Anyone can comment many times and reply.
 struct CommentThreadSheet: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.scenePhase) private var scenePhase
     var momentID: String
     var ownerID: String
     var ownerName: String
@@ -66,6 +67,14 @@ struct CommentThreadSheet: View {
         }
         .background(Color.seeliBG.ignoresSafeArea())
         .task { await load() }
+        // New comments from a push (or after coming back to the app) show up without reopening.
+        .onReceive(NotificationCenter.default.publisher(for: .seeliCommentsChanged)) { note in
+            let id = note.object as? String
+            if id == nil || id == momentID { Task { await load() } }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await load() } }
+        }
         .confirmationDialog(t("thread.delete.confirm"),
                             isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }),
                             titleVisibility: .visible) {

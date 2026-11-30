@@ -355,3 +355,32 @@
 "settings.appearance.light" = "Sáng";
 "settings.appearance.dark" = "Tối";
 "error.google_unavailable" = "Không đăng nhập được bằng Google trên máy này. Hãy kiểm tra máy đã có tài khoản Google, thử lại sau, hoặc đăng nhập bằng email.";
+
+/* 2026-11-30: share tags, Live Photo, future note, posting limit, mute */
+"share.tag.circle" = "Chia sẻ với cả vòng bạn bè";
+"share.tag.close" = "Chỉ bạn thân";
+"share.tag.selected" = "Chỉ những người được chọn";
+"share.mine.onlyMe" = "Chỉ mình tôi";
+"share.mine.circle" = "Vòng bạn bè";
+"share.mine.close" = "Bạn thân";
+"share.mine.selected" = "Người được chọn";
+"live.hint" = "Giữ để xem Live Photo";
+"live.hold" = "Giữ để xem LIVE";
+"live.on" = "Bật Live Photo";
+"live.off" = "Tắt Live Photo";
+"future.title" = "Gửi đến bản thân ở tương lai";
+"future.hint" = "Một suy nghĩ cho chính bạn, khi bức ảnh này trở lại. Chỉ mình bạn đọc được.";
+"future.placeholder" = "Bạn của tương lai ơi…";
+"future.onlyYou" = "Chỉ mình bạn thấy lời nhắn này.";
+"reunion.edit" = "Sửa";
+"reunion.myNote" = "Ghi chú khi gặp lại";
+"limit.left.shared" = "Hôm nay còn %d/%d lượt chia sẻ";
+"limit.left.private" = "Hôm nay còn %d/%d lượt lưu cho riêng mình";
+"limit.title" = "Hết lượt hôm nay";
+"limit.body.shared" = "SEELI đang thử giới hạn %d khoảnh khắc chia sẻ mỗi ngày. Ngày mai bạn đăng tiếp nhé. Muốn đăng không giới hạn, bạn có thể ủng hộ SEELI qua Ko-fi.";
+"limit.body.private" = "SEELI đang thử giới hạn %d khoảnh khắc riêng tư mỗi ngày. Ngày mai bạn đăng tiếp nhé. Muốn đăng không giới hạn, bạn có thể ủng hộ SEELI qua Ko-fi.";
+"limit.donate" = "Ủng hộ qua Ko-fi";
+"mute.toggle" = "Tắt thông báo khoảnh khắc";
+"mute.toggle.hint" = "Không nhận thông báo khi người này chia sẻ khoảnh khắc mới. Bạn vẫn thấy ảnh trong Let's connect.";
+"error.daily_limit" = "Bạn đã dùng hết lượt đăng hôm nay. Ảnh sẽ được đăng vào ngày mai.";
+"error.live_too_large" = "Video Live Photo quá lớn.";

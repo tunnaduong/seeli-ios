@@ -355,3 +355,32 @@
 "settings.appearance.light" = "ライト";
 "settings.appearance.dark" = "ダーク";
 "error.google_unavailable" = "この端末ではGoogleでログインできませんでした。Googleアカウントが追加されているか確認するか、時間をおいて再度お試しください。メールでもログインできます。";
+
+/* 2026-11-30: share tags, Live Photo, future note, posting limit, mute */
+"share.tag.circle" = "サークル全員にシェア";
+"share.tag.close" = "親しい友達だけ";
+"share.tag.selected" = "選んだ人だけ";
+"share.mine.onlyMe" = "自分だけ";
+"share.mine.circle" = "サークル";
+"share.mine.close" = "親しい友達";
+"share.mine.selected" = "選んだ人";
+"live.hint" = "長押しでLive Photoを再生";
+"live.hold" = "長押しでLIVE";
+"live.on" = "Live Photoをオン";
+"live.off" = "Live Photoをオフ";
+"future.title" = "未来の自分へ";
+"future.hint" = "この写真が戻ってきたときの自分へのひとこと。読めるのはあなただけです。";
+"future.placeholder" = "未来の私へ…";
+"future.onlyYou" = "このメッセージはあなたにしか見えません。";
+"reunion.edit" = "編集";
+"reunion.myNote" = "再会したときのメモ";
+"limit.left.shared" = "今日のシェア：残り%d/%d";
+"limit.left.private" = "今日の自分だけの記録：残り%d/%d";
+"limit.title" = "今日の上限に達しました";
+"limit.body.shared" = "SEELIでは1日%d件までのシェアを試しています。続きはまた明日。無制限に投稿したい場合はKo-fiで応援できます。";
+"limit.body.private" = "SEELIでは1日%d件までの自分だけの記録を試しています。続きはまた明日。無制限に投稿したい場合はKo-fiで応援できます。";
+"limit.donate" = "Ko-fiで応援する";
+"mute.toggle" = "瞬間の通知をオフ";
+"mute.toggle.hint" = "この人が新しい瞬間をシェアしても通知しません。Let's connectには表示されます。";
+"error.daily_limit" = "今日の投稿上限に達しました。写真は明日投稿されます。";
+"error.live_too_large" = "Live Photoの動画が大きすぎます。";

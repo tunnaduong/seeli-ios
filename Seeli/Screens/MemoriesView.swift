@@ -121,7 +121,21 @@ private struct MemoryCard: View {
         VStack(spacing: 0) {
             // Sleeping moments can't be opened yet, but must not look disabled.
             Button { if moment.isRevealed { onOpen() } } label: {
-                if ja { jaLayout } else { viLayout }
+                VStack(alignment: .leading, spacing: 0) {
+                    if ja { jaLayout } else { viLayout }
+                    if moment.isRevealed, let r = moment.reflection, !r.isEmpty {
+                        // What I wrote when it came back, readable from the list.
+                        VStack(alignment: .leading, spacing: 4) {
+                            Label(t("reunion.myNote"), systemImage: "text.bubble")
+                                .font(.system(size: 10, weight: .medium)).foregroundStyle(Color.seeliGreen)
+                            Text(r).font(.system(size: 13)).foregroundStyle(Color.seeliInk)
+                                .lineLimit(3).multilineTextAlignment(.leading)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 14)
+                        .padding(.bottom, 12)
+                    }
+                }
             }
             .buttonStyle(.plain)
 
@@ -170,8 +184,9 @@ private struct MemoryCard: View {
 
     private var jaLayout: some View {
         HStack(alignment: .top, spacing: 10) {
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("その日のことば").font(.system(size: 9)).foregroundStyle(Color.seeliMuted)
+                OwnShareTag(audience: moment.sharedWith)
                 Spacer()
                 if let place = moment.placeName {
                     VStack(spacing: 4) {
@@ -202,13 +217,34 @@ private struct MemoryCard: View {
                     Label(place, systemImage: "mappin.circle")
                 }
                 Spacer()
-                Label(moment.sharedWith.badge, systemImage: moment.sharedWith.icon)
-                    .labelStyle(.iconOnly)
+                OwnShareTag(audience: moment.sharedWith)
                 Text(DateText.stamp(moment.createdAt))
             }
             .font(.system(size: 11))
             .foregroundStyle(Color.seeliMuted)
         }
         .padding(14)
+    }
+}
+
+/// Who I shared one of my moments with, in words (not just an icon).
+struct OwnShareTag: View {
+    var audience: Audience
+
+    private var key: String {
+        switch audience {
+        case .onlyMe: return "share.mine.onlyMe"
+        case .closeFriends: return "share.mine.close"
+        case .selected: return "share.mine.selected"
+        default: return "share.mine.circle"
+        }
+    }
+
+    var body: some View {
+        Label(t(key), systemImage: audience.icon)
+            .font(.system(size: 10, weight: .medium))
+            .lineLimit(1)
+            .fixedSize()
+            .accessibilityLabel(t(key))
     }
 }

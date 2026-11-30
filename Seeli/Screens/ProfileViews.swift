@@ -217,6 +217,17 @@ struct FriendProfileView: View {
                         .padding(18)
                         .seeliCard()
 
+                        Toggle(isOn: Binding(get: { friend.isMuted },
+                                             set: { on in Task { await store.setMuted(friendID, on) } })) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Label(t("mute.toggle"), systemImage: "bell.slash").font(.system(size: 14, weight: .medium))
+                                Text(t("mute.toggle.hint")).font(.system(size: 11)).foregroundStyle(Color.seeliMuted)
+                            }
+                        }
+                        .tint(.seeliGreen)
+                        .padding(18)
+                        .seeliCard()
+
                         VStack(alignment: .leading, spacing: 12) {
                             Text(t("friend.bio")).font(.system(size: 14, weight: .semibold))
                             Text(friend.bio.isEmpty ? t("friend.bio.empty") : friend.bio)

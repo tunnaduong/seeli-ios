@@ -67,6 +67,9 @@ struct OncePhotoViewer: View {
             if let image = store.onceImages[post.id], scenePhase == .active {
                 ScreenshotShield { ZoomableImage(image: image) }
                     .ignoresSafeArea()
+                if let video = store.onceLive[post.id] {
+                    LiveHoldButton(video: video)
+                }
             }
             VStack {
                 HStack {

@@ -14,11 +14,14 @@ struct SocialCredential {
 
 enum SocialAuthError: LocalizedError {
     case cancelled, failed, notConfigured
+    /// The real reason a Google sign-in failed (shown instead of a generic error).
+    case detail(String)
     var errorDescription: String? {
         switch self {
         case .cancelled: return nil
         case .notConfigured: return t("error.provider_disabled")
         case .failed: return t("error.generic")
+        case .detail(let text): return text
         }
     }
 }
@@ -137,8 +140,10 @@ final class GoogleSignIn {
         let callback: URL = try await withCheckedThrowingContinuation { cont in
             let s = ASWebAuthenticationSession(url: auth.url!, callbackURLScheme: Self.redirectScheme) { url, error in
                 if let url { cont.resume(returning: url) }
-                else if (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin { cont.resume(throwing: SocialAuthError.cancelled) }
-                else { cont.resume(throwing: SocialAuthError.failed) }
+                else if (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin {
+                    cont.resume(throwing: SocialAuthError.cancelled) // closed by the user: nothing to show
+                }
+                else { cont.resume(throwing: SocialAuthError.detail("Google: \(error?.localizedDescription ?? "lỗi không rõ")")) }
             }
             s.presentationContextProvider = PresentationAnchor.shared
             s.prefersEphemeralWebBrowserSession = false
@@ -149,7 +154,9 @@ final class GoogleSignIn {
         let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
         guard items.first(where: { $0.name == "state" })?.value == state,
               let code = items.first(where: { $0.name == "code" })?.value else {
-            throw items.contains(where: { $0.name == "error" }) ? SocialAuthError.cancelled : SocialAuthError.failed
+            let reason = items.first(where: { $0.name == "error" })?.value
+            let stateOK = items.first(where: { $0.name == "state" })?.value == state
+            throw SocialAuthError.detail("Google trả về lỗi: \(reason ?? "không có mã") (state khớp: \(stateOK)).")
         }
 
         // Exchange the one-time code for tokens (public client: PKCE instead of a secret).
@@ -166,9 +173,12 @@ final class GoogleSignIn {
         ]
         req.httpBody = form.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B").data(using: .utf8)
         let (data, response) = try await URLSession.shared.data(for: req)
-        guard (response as? HTTPURLResponse)?.statusCode == 200,
+        let status = (response as? HTTPURLResponse)?.statusCode ?? -1
+        guard status == 200,
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let idToken = json["id_token"] as? String else { throw SocialAuthError.failed }
+              let idToken = json["id_token"] as? String else {
+            throw SocialAuthError.detail("Google token \(status): \(String(data: data, encoding: .utf8)?.prefix(200) ?? "")")
+        }
         return SocialCredential(provider: "google", idToken: idToken, nonce: nonce, name: nil)
     }
 }

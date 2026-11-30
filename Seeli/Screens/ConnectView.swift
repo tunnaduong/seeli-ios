@@ -132,7 +132,10 @@ struct ConnectView: View {
             }
             .refreshable { await store.pullRefresh() }
         }
-        .onChange(of: store.friendPosts) { _, _ in keepUnopened() }
+        .onChange(of: store.friendPosts) { _, _ in
+            keepUnopened()
+            openPendingThread() // a post from a notification may arrive with this refresh
+        }
         .task {
             keepUnopened()
             if seenBefore == nil {
@@ -285,6 +288,9 @@ struct FriendPostCard: View {
                 .overlay(alignment: .topTrailing) {
                     if isNew { Chip(text: "NEW").padding(10) }
                 }
+                .overlay(alignment: .topLeading) {
+                    if post.hasLive == true { Chip(text: "LIVE").padding(10) }
+                }
 
             infoBox
                 .padding(.top, 12)
@@ -350,6 +356,9 @@ struct FriendPostCard: View {
                     }
                 }
                 Text("@\(post.author.handle)").font(.system(size: 10)).foregroundStyle(Color.seeliMuted)
+                if let a = post.shareAudience {
+                    ShareTag(audience: a)
+                }
             }
             Spacer(minLength: 0)
             VStack(alignment: ja ? .center : .leading, spacing: 8) {
@@ -367,6 +376,30 @@ struct FriendPostCard: View {
         .padding(16)
         .frame(maxWidth: .infinity, minHeight: ja ? 200 : nil, alignment: .topLeading)
         .seeliCard(.seeliCard, radius: 18, border: false)
+    }
+}
+
+/// Who a friend shared this post with, as the viewer reads it: the whole circle,
+/// close friends, or a few chosen people.
+struct ShareTag: View {
+    var audience: Audience
+
+    private var key: String {
+        switch audience {
+        case .closeFriends: return "share.tag.close"
+        case .selected: return "share.tag.selected"
+        default: return "share.tag.circle"
+        }
+    }
+
+    var body: some View {
+        Label(t(key), systemImage: audience.icon)
+            .font(.system(size: 10, weight: .medium))
+            .foregroundStyle(audience == .closeFriends ? Color.seeliGreen : Color.seeliMuted)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Color.seeliBG))
+            .accessibilityLabel(t(key))
     }
 }
 
@@ -388,7 +421,7 @@ private struct OncePhotoTile: View {
             if let image = store.onceImages[post.id], scenePhase == .active {
                 GeometryReader { geo in
                     ScreenshotShield {
-                        Image(uiImage: image).resizable().scaledToFill()
+                        LivePhotoView(image: image, video: store.onceLive[post.id])
                             .frame(width: geo.size.width, height: geo.size.height)
                             .clipped()
                     }

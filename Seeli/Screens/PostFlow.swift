@@ -7,8 +7,12 @@ struct PostView: View {
     @State private var placeName: String?
     @State private var locating = false
     @State private var locator = LocationService()
+    @State private var futureNote = ""
+    @State private var showMore = false
     @FocusState private var focused: Bool
+    @FocusState private var futureFocused: Bool
     private let limit = 80
+    private let futureLimit = 500
 
     var body: some View {
         SeeliScreen(title: "POST", subtitle: t("post.subtitle"), leading: .back) {
@@ -57,6 +61,43 @@ struct PostView: View {
                     }
                     .seeliCard()
 
+                    // "…" → a thought for my future self, read only by me when this photo comes back.
+                    if showMore || !futureNote.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label(t("future.title"), systemImage: "envelope")
+                                .font(.system(size: 13, weight: .medium)).foregroundStyle(Color.seeliInk)
+                            Text(t("future.hint")).font(.system(size: 11)).foregroundStyle(Color.seeliMuted)
+                            TextField(t("future.placeholder"), text: $futureNote, axis: .vertical)
+                                .lineLimit(2...6)
+                                .font(.system(size: 14))
+                                .focused($futureFocused)
+                                .padding(12)
+                                .background(RoundedRectangle(cornerRadius: 12).fill(Color.seeliBG))
+                                .onChange(of: futureNote) { _, new in
+                                    if new.count > futureLimit { futureNote = String(new.prefix(futureLimit)) }
+                                }
+                        }
+                        .padding(16)
+                        .seeliCard()
+                        .padding(.top, 12)
+                    } else {
+                        HStack {
+                            Spacer()
+                            Button {
+                                withAnimation { showMore = true }
+                                futureFocused = true
+                            } label: {
+                                Image(systemName: "ellipsis")
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundStyle(Color.seeliMuted)
+                                    .frame(width: 44, height: 32)
+                                    .background(Capsule().fill(Color.seeliCard))
+                            }
+                            .accessibilityLabel(t("future.title"))
+                        }
+                        .padding(.top, 8)
+                    }
+
                     HStack(spacing: 12) {
                         Image(systemName: "mappin.and.ellipse").foregroundStyle(Color.seeliGreen)
                         VStack(alignment: .leading, spacing: 3) {
@@ -78,6 +119,7 @@ struct PostView: View {
             VStack(spacing: 10) {
                 Button {
                     store.draft.note = note
+                    store.draft.futureNote = futureNote
                     store.draft.recordPlace = recordPlace
                     store.draft.placeName = placeName
                     store.path.append(.audience)
@@ -98,6 +140,7 @@ struct PostView: View {
         }
         .onAppear {
             note = store.draft.note
+            futureNote = store.draft.futureNote
             recordPlace = store.draft.recordPlace
             placeName = store.draft.placeName
             if recordPlace && placeName == nil { locate() }
@@ -127,6 +170,9 @@ struct AudienceView: View {
     @State private var audience: Audience = .onlyMe
     @State private var recipients: Set<String> = []
     @State private var managingClose = false
+    @State private var limits: AppStore.DailyLimits?
+    @State private var limitReached = false
+    @Environment(\.openURL) private var openURL
 
     private var closeCount: Int { store.friends.filter(\.isClose).count }
 
@@ -177,7 +223,14 @@ struct AudienceView: View {
                 .padding(.bottom, 16)
             }
             VStack(spacing: 14) {
+                if let limits, limits.enabled {
+                    let g = limits.group(for: audience)
+                    Text(tf(audience == .onlyMe ? "limit.left.private" : "limit.left.shared", max(0, g.limit - g.used), g.limit))
+                        .font(.system(size: 12))
+                        .foregroundStyle(limits.isFull(audience) ? Color(hex: 0xA0522D) : Color.seeliMuted)
+                }
                 Button(t("audience.submit")) {
+                    if limits?.isFull(audience) == true { limitReached = true; return }
                     store.draft.audience = audience
                     store.draft.recipients = audience == .selected ? Array(recipients) : []
                     store.commitDraft()
@@ -198,6 +251,16 @@ struct AudienceView: View {
         .onAppear {
             audience = store.draft.audience
             recipients = Set(store.draft.recipients)
+        }
+        .task { limits = await store.dailyLimits() }
+        .alert(t("limit.title"), isPresented: $limitReached) {
+            if let url = limits.flatMap({ URL(string: $0.donateUrl) }) {
+                Button(t("limit.donate")) { openURL(url) }
+            }
+            Button(t("common.close"), role: .cancel) {}
+        } message: {
+            let g = limits?.group(for: audience)
+            Text(tf(audience == .onlyMe ? "limit.body.private" : "limit.body.shared", g?.limit ?? 0))
         }
         .sheet(isPresented: $managingClose) {
             CloseFriendsSheet().presentationDetents([.medium, .large])

@@ -137,6 +137,11 @@ struct Moment: Identifiable, Codable, Hashable {
     /// Comments meant for the circle that wait for my approval.
     var pendingCount: Int? = nil
     var lastCommentAt: Date? = nil
+    /// A private note to my future self, shown when the photo comes back.
+    var futureNote: String? = nil
+    /// Live Photo: the short video next to the still (URL only once revealed).
+    var hasLive: Bool? = nil
+    var liveUrl: String? = nil
 
     var isRevealed: Bool { reunitedAt != nil }
     var sharedWith: Audience { share?.audience ?? audience }
@@ -150,8 +155,11 @@ struct Friend: Identifiable, Codable, Hashable {
     var memo: String
     var connectedAt: Date
     var close: Bool? = false
+    /// No push when this friend shares a new moment.
+    var muted: Bool? = false
 
     var isClose: Bool { close ?? false }
+    var isMuted: Bool { muted ?? false }
     var initial: String { String(name.prefix(1)).uppercased() }
 }
 
@@ -176,6 +184,9 @@ struct FriendPost: Identifiable, Codable, Hashable {
     var repliesToMe: Int? = nil
     /// Last time something concerning me happened here (my comments, answers to them).
     var lastActivityAt: Date? = nil
+    /// Who the author shared it with (circle, closeFriends or selected).
+    var shareAudience: Audience? = nil
+    var hasLive: Bool? = nil
 
     var hasMyActivity: Bool { (myCommentCount ?? 0) > 0 || (repliesToMe ?? 0) > 0 || myComment != nil }
 }
@@ -202,6 +213,10 @@ struct Draft {
     var placeName: String?
     var audience: Audience = .onlyMe
     var recipients: [String] = []
+    /// Shown only to me, when this photo comes back.
+    var futureNote = ""
+    /// Live Photo video (temporary file from the camera).
+    var liveVideo: URL?
 }
 
 /// A photo waiting to be uploaded (kept on disk until the server has it).
@@ -213,6 +228,9 @@ struct PendingUpload: Codable, Hashable, Identifiable {
     var createdAt: Date
     var demo: Bool
     var recipients: [String]? = nil
+    var futureNote: String? = nil
+    /// A <id>.mov sits next to the <id>.jpg in the outbox.
+    var hasLive: Bool? = nil
 }
 
 enum Route: Hashable {

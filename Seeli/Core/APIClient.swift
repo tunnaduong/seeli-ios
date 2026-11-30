@@ -106,7 +106,7 @@ final class APIClient {
         return try await send(req, as: type)
     }
 
-    func uploadMoment(_ p: PendingUpload, jpeg: Data) async throws -> Moment {
+    func uploadMoment(_ p: PendingUpload, jpeg: Data, live: Data? = nil) async throws -> Moment {
         let boundary = "seeli-\(UUID().uuidString)"
         var req = URLRequest(url: baseURL.appendingPathComponent("moments"))
         req.httpMethod = "POST"
@@ -127,8 +127,13 @@ final class APIClient {
         }
         field("createdAt", iso)
         field("demo", p.demo ? "true" : "false")
+        if let note = p.futureNote, !note.isEmpty { field("futureNote", note) }
         body.append("--\(boundary)\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"photo.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n".data(using: .utf8)!)
         body.append(jpeg)
+        if let live {
+            body.append("\r\n--\(boundary)\r\nContent-Disposition: form-data; name=\"live\"; filename=\"live.mov\"\r\nContent-Type: video/quicktime\r\n\r\n".data(using: .utf8)!)
+            body.append(live)
+        }
         body.append("\r\n--\(boundary)--\r\n".data(using: .utf8)!)
         req.httpBody = body
         return try await send(req, as: Moment.self)
