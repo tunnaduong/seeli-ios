@@ -44,6 +44,7 @@ struct RootView: View {
 struct MainFlow: View {
     @Environment(AppStore.self) private var store
     @State private var showWhatsNew = false
+    @State private var survey: SurveyPayload?
 
     var body: some View {
         @Bindable var store = store
@@ -59,12 +60,22 @@ struct MainFlow: View {
         }
         .onOpenURL { url in store.handle(url) }
         .sheet(isPresented: $showWhatsNew) { WhatsNewView() }
+        .sheet(item: $survey) { SurveyView(payload: $0) }
         .task {
             // Once per new version, a moment after opening (not over a pending invite).
-            guard WhatsNew.isPending else { return }
-            try? await Task.sleep(for: .milliseconds(600))
-            if store.pendingInvite == nil { showWhatsNew = true }
+            if WhatsNew.isPending {
+                try? await Task.sleep(for: .milliseconds(600))
+                if store.pendingInvite == nil { showWhatsNew = true }
+            }
+            // Experiment survey at day 3 / 14 / 30. Asked later if the What's new sheet is open.
+            if !showWhatsNew { await loadSurvey() }
         }
+    }
+
+    private func loadSurvey() async {
+        guard let due = try? await APIClient.shared.request("GET", "survey/due", as: SurveyDue.self),
+              let milestone = due.milestone, let questions = due.questions else { return }
+        survey = SurveyPayload(id: milestone, questions: questions)
     }
 
     @ViewBuilder
