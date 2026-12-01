@@ -45,6 +45,9 @@ struct MainFlow: View {
     @Environment(AppStore.self) private var store
     @State private var showWhatsNew = false
     @State private var survey: SurveyPayload?
+    /// Milestones already offered in this session, so dismissing one does not bring it back on every return.
+    @State private var askedMilestones: Set<Int> = []
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         @Bindable var store = store
@@ -59,15 +62,19 @@ struct MainFlow: View {
                 .presentationDetents([.medium, .large])
         }
         .onOpenURL { url in store.handle(url) }
-        .sheet(isPresented: $showWhatsNew) { WhatsNewView() }
+        .sheet(isPresented: $showWhatsNew, onDismiss: { Task { await loadSurvey() } }) { WhatsNewView() }
         .sheet(item: $survey) { SurveyView(payload: $0) }
+        .onChange(of: scenePhase) { _, phase in
+            // Back from the background: a milestone may have come due while the app was away.
+            if phase == .active, !showWhatsNew { Task { await loadSurvey() } }
+        }
         .task {
             // Once per new version, a moment after opening (not over a pending invite).
             if WhatsNew.isPending {
                 try? await Task.sleep(for: .milliseconds(600))
                 if store.pendingInvite == nil { showWhatsNew = true }
             }
-            // Experiment survey at day 3 / 14 / 30. Asked later if the What's new sheet is open.
+            // Experiment survey at day 3 / 14 / 30. Asked after the What's new sheet closes if it is open.
             if !showWhatsNew { await loadSurvey() }
         }
     }
@@ -75,6 +82,9 @@ struct MainFlow: View {
     private func loadSurvey() async {
         guard let due = try? await APIClient.shared.request("GET", "survey/due", as: SurveyDue.self),
               let milestone = due.milestone, let questions = due.questions else { return }
+        // Checked after the await: a concurrent check may have already offered it or a sheet may be open.
+        guard survey == nil, !showWhatsNew, !askedMilestones.contains(milestone) else { return }
+        askedMilestones.insert(milestone)
         survey = SurveyPayload(id: milestone, questions: questions)
     }
 
