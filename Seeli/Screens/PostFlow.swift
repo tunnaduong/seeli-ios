@@ -11,13 +11,28 @@ struct PostView: View {
     @State private var showMore = false
     @FocusState private var focused: Bool
     @FocusState private var futureFocused: Bool
+    /// 60 seconds to write what I felt after taking the photo.
+    @State private var deadline: Date?
+    @State private var now = Date()
+    /// Set once I choose 残す (or the time has run out), so the timer never acts again.
+    @State private var chosen = false
     private let limit = 80
     private let futureLimit = 500
+    private let writingSeconds: TimeInterval = 60
+
+    private var secondsLeft: Int {
+        guard let deadline else { return Int(writingSeconds) }
+        return max(0, Int(ceil(deadline.timeIntervalSince(now))))
+    }
 
     var body: some View {
         SeeliScreen(title: "POST", subtitle: t("post.subtitle"), leading: .back) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    timerCard
+                        .padding(.top, 8)
+                        .padding(.bottom, 16)
+
                     VStack(spacing: 10) {
                         Circle().fill(Color.seeliSurface).frame(width: 56, height: 56)
                             .overlay(EyeLogo(size: 22, closed: true))
@@ -118,6 +133,7 @@ struct PostView: View {
 
             VStack(spacing: 10) {
                 Button {
+                    chosen = true
                     store.draft.note = note
                     store.draft.futureNote = futureNote
                     store.draft.recordPlace = recordPlace
@@ -126,7 +142,7 @@ struct PostView: View {
                 } label: {
                     HStack {
                         Spacer()
-                        Text(t("post.next"))
+                        Text(t("post.keep"))
                         Spacer()
                         Image(systemName: "chevron.right").font(.system(size: 14))
                     }
@@ -144,8 +160,51 @@ struct PostView: View {
             recordPlace = store.draft.recordPlace
             placeName = store.draft.placeName
             if recordPlace && placeName == nil { locate() }
+            if deadline == nil { deadline = Date().addingTimeInterval(writingSeconds) }
         }
         .onChange(of: recordPlace) { _, on in if on && placeName == nil { locate() } }
+        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { tick in
+            now = tick
+            if !chosen, deadline != nil, secondsLeft == 0 { timeUp() }
+        }
+    }
+
+    /// The card that tells me what to do and how long I have.
+    private var timerCard: some View {
+        HStack(alignment: .center, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(t("post.timer.intro"))
+                    .font(.system(size: 14, weight: .medium)).foregroundStyle(Color.seeliInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(t("post.timer.expiry"))
+                    .font(.system(size: 11)).foregroundStyle(Color.seeliMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            Text("\(secondsLeft)")
+                .font(.system(size: 26, weight: .semibold).monospacedDigit())
+                .foregroundStyle(secondsLeft <= 10 ? Color(hex: 0xA07A2C) : Color.seeliGreen)
+                .contentTransition(.numericText(countsDown: true))
+                .animation(.snappy, value: secondsLeft)
+                .frame(minWidth: 44)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .seeliCard(radius: 18)
+    }
+
+    /// Time is up without 残す: nothing goes public. The text is kept as my own memory.
+    private func timeUp() {
+        chosen = true
+        store.draft.note = note
+        store.draft.futureNote = futureNote
+        store.draft.recordPlace = recordPlace
+        store.draft.placeName = placeName
+        store.draft.audience = .onlyMe
+        store.draft.recipients = []
+        store.commitDraft()
+        store.notice = t("post.timer.saved")
+        store.path = []
     }
 
     private var placeSubtitle: String {

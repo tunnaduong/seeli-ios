@@ -398,3 +398,8 @@
 "whatsnew.notify.body" = "コメントの通知をタップするとその投稿がすぐ開き、新しいコメントもアプリを開き直さずに表示されます。";
 "whatsnew.limit.title" = "お試し：1日に数件まで";
 "whatsnew.limit.body" = "1日にシェアは5件、自分だけの記録は10件まで投稿できます。1週間後にご意見をうかがいます。";
+
+"post.keep" = "残す";
+"post.timer.intro" = "今、感じたことを残してください。60秒以内";
+"post.timer.expiry" = "時間切れになった場合、入力した文章は自分だけのMemoryとして保存されます。";
+"post.timer.saved" = "残しました。";

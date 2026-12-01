@@ -62,6 +62,26 @@ struct MainFlow: View {
                 .presentationDetents([.medium, .large])
         }
         .onOpenURL { url in store.handle(url) }
+        .overlay(alignment: .bottom) {
+            if let notice = store.notice {
+                Text(notice)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Color.seeliInk)
+                    .padding(.horizontal, 18).padding(.vertical, 12)
+                    .background(Capsule().fill(Color.seeliCard).shadow(radius: 8, y: 2))
+                    .padding(.bottom, 40)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .allowsHitTesting(false)
+            }
+        }
+        .animation(.easeOut(duration: 0.25), value: store.notice)
+        .onChange(of: store.notice) { _, notice in
+            guard notice != nil else { return }
+            Task {
+                try? await Task.sleep(for: .seconds(2.5))
+                store.notice = nil
+            }
+        }
         .sheet(isPresented: $showWhatsNew, onDismiss: { Task { await loadSurvey() } }) { WhatsNewView() }
         .sheet(item: $survey) { SurveyView(payload: $0) }
         .onChange(of: scenePhase) { _, phase in

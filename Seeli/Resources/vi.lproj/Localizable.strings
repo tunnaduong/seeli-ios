@@ -398,3 +398,8 @@
 "whatsnew.notify.body" = "Bấm vào thông báo bình luận là mở ngay bài viết, và bình luận mới hiện ra không cần mở lại app.";
 "whatsnew.limit.title" = "Thử nghiệm: vài khoảnh khắc mỗi ngày";
 "whatsnew.limit.body" = "Mỗi ngày bạn chia sẻ được 5 khoảnh khắc và lưu riêng 10 khoảnh khắc. Chúng mình sẽ hỏi ý kiến bạn sau một tuần.";
+
+"post.keep" = "Giữ lại";
+"post.timer.intro" = "Hãy ghi lại điều bạn vừa cảm nhận, trong vòng 60 giây.";
+"post.timer.expiry" = "Hết giờ, nội dung bạn đã viết sẽ được lưu vào MY MEMORIES, chỉ mình bạn xem được.";
+"post.timer.saved" = "Đã lưu lại.";

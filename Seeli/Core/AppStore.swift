@@ -62,6 +62,8 @@ final class AppStore {
     /// True right after sign-up, so the "account created" screen shows before entering.
     var welcomePending = false
     var lastError: String?
+    /// A short, gentle message shown over the screen (cleared by MainFlow after a moment).
+    var notice: String?
     /// Bumped on login/logout so views depending on `isLoggedIn` re-render.
     private var authGeneration = 0
 
