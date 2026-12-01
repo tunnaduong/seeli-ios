@@ -65,11 +65,8 @@ struct OncePhotoViewer: View {
             Color.black.ignoresSafeArea()
             // Hidden while inactive so the app-switcher snapshot never holds the photo.
             if let image = store.onceImages[post.id], scenePhase == .active {
-                ScreenshotShield { ZoomableImage(image: image) }
+                ScreenshotShield { FullscreenPhoto(image: image, video: store.onceLive[post.id]) }
                     .ignoresSafeArea()
-                if let video = store.onceLive[post.id] {
-                    LiveHoldButton(video: video)
-                }
             }
             VStack {
                 HStack {
@@ -97,60 +94,3 @@ struct OncePhotoViewer: View {
     }
 }
 
-private struct ZoomableImage: View {
-    var image: UIImage
-    @State private var scale: CGFloat = 1
-    @State private var lastScale: CGFloat = 1
-    @State private var offset: CGSize = .zero
-    @State private var lastOffset: CGSize = .zero
-
-    var body: some View {
-        GeometryReader { geo in
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFit()
-                .frame(width: geo.size.width, height: geo.size.height)
-                .scaleEffect(scale)
-                .offset(offset)
-                .contentShape(Rectangle())
-                .gesture(
-                    MagnifyGesture()
-                        .onChanged { v in scale = min(max(lastScale * v.magnification, 1), 5) }
-                        .onEnded { _ in
-                            lastScale = scale
-                            clamp(in: geo.size)
-                        }
-                        .simultaneously(with: DragGesture()
-                            .onChanged { v in
-                                guard scale > 1 else { return }
-                                offset = CGSize(width: lastOffset.width + v.translation.width,
-                                                height: lastOffset.height + v.translation.height)
-                            }
-                            .onEnded { _ in clamp(in: geo.size) })
-                )
-                .onTapGesture(count: 2) {
-                    withAnimation(.spring(duration: 0.3)) {
-                        if scale > 1 { scale = 1; offset = .zero } else { scale = 2.5 }
-                        lastScale = scale
-                        lastOffset = offset
-                    }
-                }
-        }
-        .background(Color.black)
-    }
-
-    /// Keep the zoomed image covering the screen instead of drifting off it.
-    private func clamp(in size: CGSize) {
-        withAnimation(.easeOut(duration: 0.2)) {
-            if scale <= 1 {
-                scale = 1; lastScale = 1; offset = .zero
-            } else {
-                let maxX = size.width * (scale - 1) / 2
-                let maxY = size.height * (scale - 1) / 2
-                offset = CGSize(width: min(max(offset.width, -maxX), maxX),
-                                height: min(max(offset.height, -maxY), maxY))
-            }
-            lastOffset = offset
-        }
-    }
-}

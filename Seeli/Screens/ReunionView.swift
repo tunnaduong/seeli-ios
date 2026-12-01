@@ -10,6 +10,7 @@ struct ReunionView: View {
     @State private var image: UIImage?
     @State private var liveURL: URL?
     @State private var loading = true
+    @State private var fullscreen = false
     /// A saved reflection is shown as text; tap Edit to change it.
     @State private var editingReflection = false
     @FocusState private var focused: Bool
@@ -42,6 +43,8 @@ struct ReunionView: View {
                         }
                         .frame(height: 380)
                         .clipShape(RoundedRectangle(cornerRadius: 22))
+                        .contentShape(RoundedRectangle(cornerRadius: 22))
+                        .onTapGesture { if revealed, image != nil { fullscreen = true } }
                         .padding(.top, 18)
 
                         HStack(alignment: .top, spacing: 14) {
@@ -126,6 +129,9 @@ struct ReunionView: View {
                     .padding(.bottom, 30)
                 }
                 .scrollDismissesKeyboard(.interactively)
+                .fullScreenCover(isPresented: $fullscreen) {
+                    if let image { FullscreenPhotoCover(image: image, video: liveURL) }
+                }
                 .task {
                     reflection = moment.reflection ?? ""
                     saved = moment.reflection != nil

@@ -161,8 +161,11 @@ private struct MemoryCard: View {
                 .disabled(moment.isPending == true)
                 Spacer()
                 if moment.isRevealed {
-                    Label(t("memories.reunited"), systemImage: "sparkles")
-                        .font(.system(size: 11)).foregroundStyle(Color.seeliGreen)
+                    Button(action: onOpen) {
+                        Label(t("memories.reunited"), systemImage: "sparkles")
+                            .font(.system(size: 11)).foregroundStyle(Color.seeliGreen)
+                    }
+                    .buttonStyle(.plain)
                 } else {
                     Label(moment.isPending == true ? t("memories.uploading") : t("memories.sleeping"),
                           systemImage: moment.isPending == true ? "icloud.and.arrow.up" : "moon.zzz")
