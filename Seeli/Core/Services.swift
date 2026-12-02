@@ -76,6 +76,7 @@ extension Notification.Name {
     static let seeliCommentsChanged = Notification.Name("seeli.commentsChanged")
     static let seeliOpenFriend = Notification.Name("seeli.openFriend")
     static let seeliOpenRequests = Notification.Name("seeli.openRequests")
+    static let seeliOpenCamera = Notification.Name("seeli.openCamera")
 }
 
 /// Receives the APNs device token and notification taps, and hands them to AppStore.
@@ -120,6 +121,8 @@ final class SeeliAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificatio
         case "comment":
             let id = info["momentId"] as? String
             await MainActor.run { NotificationCenter.default.post(name: .seeliOpenComments, object: id) }
+        case "app_lock":
+            await MainActor.run { NotificationCenter.default.post(name: .seeliOpenCamera, object: nil) }
         default: break
         }
     }

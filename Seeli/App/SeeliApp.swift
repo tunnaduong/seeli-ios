@@ -15,6 +15,7 @@ struct SeeliApp: App {
                 .preferredColorScheme(store.colorScheme)
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
+                        AppLock.refresh()
                         store.refreshClock()
                         Task { await store.refresh() }
                     }
@@ -122,6 +123,7 @@ struct MainFlow: View {
         case .friend(let id): FriendProfileView(friendID: id)
         case .privacy: PrivacyView()
         case .settings: SettingsView()
+        case .appLock: AppLockView()
         case .verified: VerifiedView()
         case .requests: FriendRequestsView()
         case .scan: QRScanView()

@@ -426,3 +426,35 @@
 "post.timer.intro" = "Hãy ghi lại điều bạn vừa cảm nhận, trong vòng 60 giây.";
 "post.timer.expiry" = "Hết giờ, nội dung bạn đã viết sẽ được lưu vào MY MEMORIES, chỉ mình bạn xem được.";
 "post.timer.saved" = "Đã lưu lại.";
+
+/* App lock */
+"lock.title" = "Khóa ứng dụng";
+"lock.subtitle" = "Chụp trước, lướt sau";
+"lock.settings.row" = "Khóa Instagram, Facebook…";
+"lock.settings.hint" = "Muốn mở lại thì chụp một bức ảnh mới trên SEELI.";
+"lock.on" = "Bật";
+"lock.off" = "Tắt";
+"lock.intro.title" = "Nhìn thế giới thật trước đã";
+"lock.intro.body" = "SEELI khóa những ứng dụng bạn chọn. Mỗi lần muốn dùng lại, hãy chụp một bức ảnh mới về điều đang ở trước mắt — ứng dụng sẽ mở trong một khoảng thời gian rồi tự khóa lại.";
+"lock.apps" = "Ứng dụng bị khóa";
+"lock.apps.pick" = "Chọn ứng dụng";
+"lock.apps.count" = "Đã chọn %d";
+"lock.apps.hint" = "Gợi ý: Instagram, Facebook, TikTok, Threads.";
+"lock.duration" = "Mỗi bức ảnh mở khóa trong";
+"lock.minutes" = "%d phút";
+"lock.duration.hint" = "Hết giờ, ứng dụng tự khóa lại.";
+"lock.toggle" = "Bật khóa ứng dụng";
+"lock.status.open" = "Đang mở đến %@";
+"lock.status.locked" = "Đang khóa. Chụp một bức ảnh mới để mở.";
+"lock.takePhoto" = "Chụp ảnh để mở khóa";
+"lock.auth.title" = "Chưa có quyền Thời gian sử dụng";
+"lock.auth.body" = "SEELI cần quyền Thời gian sử dụng để khóa ứng dụng. Bạn có thể cho phép lại khi chọn ứng dụng.";
+"lock.unlocked" = "Đã mở khóa đến %@";
+"lock.thisApp" = "ứng dụng này";
+"lock.shield.title" = "Đã khóa bởi SEELI";
+"lock.shield.body" = "Chụp một bức ảnh mới trên SEELI để mở lại %@ trong %d phút.";
+"lock.later" = "Để sau";
+"lock.service.off" = "Chưa bật quyền Hỗ trợ tiếp cận cho SEELI. Chạm để bật.";
+"lock.disclosure.title" = "Cho phép SEELI khóa ứng dụng";
+"lock.disclosure.body" = "SEELI dùng dịch vụ Hỗ trợ tiếp cận (Accessibility) của Android chỉ để biết ứng dụng nào vừa được mở, rồi che các ứng dụng bạn đã chọn bằng màn hình khóa. SEELI không đọc nội dung trên màn hình, không ghi lại thao tác gõ phím và không gửi thông tin này đi đâu cả.\n\nỞ màn hình tiếp theo, chọn SEELI và bật lên.";
+"lock.disclosure.agree" = "Đồng ý và mở cài đặt";

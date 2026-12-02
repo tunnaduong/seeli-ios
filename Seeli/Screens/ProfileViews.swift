@@ -420,6 +420,20 @@ struct SettingsView: View {
                         Text(t("settings.notifications.friends.hint")).font(.system(size: 11)).foregroundStyle(Color.seeliMuted)
                     }
 
+                    group(t("lock.title")) {
+                        Button { store.path.append(.appLock) } label: {
+                            HStack {
+                                Text(t("lock.settings.row")).foregroundStyle(Color.seeliInk)
+                                Spacer()
+                                Text(AppLock.isEnabled ? t("lock.on") : t("lock.off"))
+                                    .font(.system(size: 13)).foregroundStyle(Color.seeliMuted)
+                                Image(systemName: "chevron.right").font(.system(size: 12)).foregroundStyle(Color.seeliMuted)
+                            }
+                            .padding(.vertical, 4)
+                        }
+                        Text(t("lock.settings.hint")).font(.system(size: 11)).foregroundStyle(Color.seeliMuted)
+                    }
+
                     if store.serverAllowsDemo {
                     group(t("settings.demo")) {
                         Toggle(t("settings.demo.toggle"), isOn: $store.demoMode)

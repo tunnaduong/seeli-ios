@@ -106,6 +106,10 @@ final class AppStore {
             self.deviceToken = token
             Task { await self.sendDeviceToken() }
         }
+        NotificationCenter.default.addObserver(forName: .seeliOpenCamera, object: nil, queue: .main) { [weak self] _ in
+            guard let self, self.isLoggedIn else { return }
+            self.path = [.camera]
+        }
         NotificationCenter.default.addObserver(forName: .seeliOpenConnect, object: nil, queue: .main) { [weak self] _ in
             guard let self, self.isLoggedIn else { return }
             self.path = [.connect]
@@ -414,8 +418,9 @@ final class AppStore {
         return (pending + moments).sorted { $0.createdAt > $1.createdAt }
     }
 
-    func startDraft(imageData: Data?, liveVideo: URL? = nil) {
+    func startDraft(imageData: Data?, liveVideo: URL? = nil, fromCamera: Bool = false) {
         draft = Draft()
+        draft.fromCamera = fromCamera
         draft.imageData = imageData
         draft.liveVideo = liveVideo
         draft.capturedAt = Date()
@@ -441,9 +446,14 @@ final class AppStore {
             try? FileManager.default.removeItem(at: dest)
             try? FileManager.default.moveItem(at: live, to: dest)
         }
+        let unlocks = draft.fromCamera && Date().timeIntervalSince(draft.capturedAt) < 30 * 60
         outbox.append(p)
         draft = Draft()
         save()
+        // App lock: a new photo opens the locked apps for a while.
+        if unlocks, let until = AppLock.unlockForNewPhoto() {
+            notice = tf("lock.unlocked", until.formatted(date: .omitted, time: .shortened))
+        }
         Task { await flushOutbox() }
         if notificationsEnabled {
             Task {

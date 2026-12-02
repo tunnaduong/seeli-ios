@@ -424,3 +424,35 @@
 "post.timer.intro" = "请在60秒内记录你此刻的感受。";
 "post.timer.expiry" = "时间到了，你写下的内容会保存为仅自己可见的 MY MEMORIES。";
 "post.timer.saved" = "已保存。";
+
+/* App lock */
+"lock.title" = "应用锁";
+"lock.subtitle" = "先拍照，再刷屏";
+"lock.settings.row" = "锁定 Instagram、Facebook…";
+"lock.settings.hint" = "想再次打开，就在 SEELI 拍一张新照片。";
+"lock.on" = "开";
+"lock.off" = "关";
+"lock.intro.title" = "先看看真实的世界";
+"lock.intro.body" = "SEELI 会锁定你选择的应用。想用的时候，先拍一张眼前的新照片——应用会开放一段时间，然后自动重新锁定。";
+"lock.apps" = "被锁定的应用";
+"lock.apps.pick" = "选择应用";
+"lock.apps.count" = "已选择 %d 个";
+"lock.apps.hint" = "建议：Instagram、Facebook、TikTok、Threads。";
+"lock.duration" = "每张照片解锁";
+"lock.minutes" = "%d 分钟";
+"lock.duration.hint" = "时间到后，应用会自动重新锁定。";
+"lock.toggle" = "开启应用锁";
+"lock.status.open" = "开放至 %@";
+"lock.status.locked" = "已锁定。拍一张新照片即可打开。";
+"lock.takePhoto" = "拍照解锁";
+"lock.auth.title" = "未获得屏幕使用时间权限";
+"lock.auth.body" = "SEELI 需要屏幕使用时间权限才能锁定应用。下次选择应用时可以再次允许。";
+"lock.unlocked" = "已解锁至 %@";
+"lock.thisApp" = "此应用";
+"lock.shield.title" = "已被 SEELI 锁定";
+"lock.shield.body" = "在 SEELI 拍一张新照片，即可使用 %@ %d 分钟。";
+"lock.later" = "稍后";
+"lock.service.off" = "SEELI 的无障碍服务未开启。点按开启。";
+"lock.disclosure.title" = "允许 SEELI 锁定应用";
+"lock.disclosure.body" = "SEELI 仅使用 Android 无障碍服务来得知刚打开的是哪个应用，然后用锁定画面遮住你选择的应用。SEELI 不会读取屏幕内容，不会记录你的输入，也不会把这些信息发送到任何地方。\n\n在下一个页面中选择 SEELI 并开启。";
+"lock.disclosure.agree" = "同意并打开设置";

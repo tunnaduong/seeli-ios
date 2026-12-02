@@ -424,3 +424,35 @@
 "post.timer.intro" = "Write down what you just felt, within 60 seconds.";
 "post.timer.expiry" = "When time runs out, what you wrote is saved to MY MEMORIES, visible only to you.";
 "post.timer.saved" = "Saved.";
+
+/* App lock */
+"lock.title" = "App lock";
+"lock.subtitle" = "Shoot first, scroll later";
+"lock.settings.row" = "Lock Instagram, Facebook…";
+"lock.settings.hint" = "To open them again, take a new photo on SEELI.";
+"lock.on" = "On";
+"lock.off" = "Off";
+"lock.intro.title" = "Look at the real world first";
+"lock.intro.body" = "SEELI locks the apps you pick. Whenever you want them back, take a new photo of what's in front of you — they open for a while, then lock again by themselves.";
+"lock.apps" = "Locked apps";
+"lock.apps.pick" = "Choose apps";
+"lock.apps.count" = "%d selected";
+"lock.apps.hint" = "Try Instagram, Facebook, TikTok, Threads.";
+"lock.duration" = "Each photo unlocks for";
+"lock.minutes" = "%d min";
+"lock.duration.hint" = "When time is up, the apps lock again.";
+"lock.toggle" = "Turn on app lock";
+"lock.status.open" = "Open until %@";
+"lock.status.locked" = "Locked. Take a new photo to open.";
+"lock.takePhoto" = "Take a photo to unlock";
+"lock.auth.title" = "Screen Time not allowed";
+"lock.auth.body" = "SEELI needs Screen Time access to lock apps. You can allow it next time you choose apps.";
+"lock.unlocked" = "Unlocked until %@";
+"lock.thisApp" = "this app";
+"lock.shield.title" = "Locked by SEELI";
+"lock.shield.body" = "Take a new photo on SEELI to open %@ for %d minutes.";
+"lock.later" = "Not now";
+"lock.service.off" = "SEELI's accessibility service is off. Tap to turn it on.";
+"lock.disclosure.title" = "Let SEELI lock apps";
+"lock.disclosure.body" = "SEELI uses Android's Accessibility service only to know which app was just opened, then covers the apps you picked with a lock screen. SEELI does not read what's on your screen, does not record what you type, and sends none of this anywhere.\n\nOn the next screen, choose SEELI and turn it on.";
+"lock.disclosure.agree" = "Agree and open settings";

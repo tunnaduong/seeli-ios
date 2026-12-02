@@ -217,6 +217,8 @@ struct Draft {
     var futureNote = ""
     /// Live Photo video (temporary file from the camera).
     var liveVideo: URL?
+    /// Taken just now by the camera (not the placeholder used when there is no camera).
+    var fromCamera = false
 }
 
 /// A photo waiting to be uploaded (kept on disk until the server has it).
@@ -236,7 +238,7 @@ struct PendingUpload: Codable, Hashable, Identifiable {
 enum Route: Hashable {
     case camera, post, audience, posted
     case connect, memories
-    case profile, friends, friend(String), privacy, settings, verified, requests
+    case profile, friends, friend(String), privacy, settings, verified, requests, appLock
     case scan, myQR
     case reunion(String), moment(String)
 }

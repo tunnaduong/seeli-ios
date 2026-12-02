@@ -214,7 +214,8 @@ struct CameraView: View {
     private func shoot() {
         busy = true
         let finish: (Data?, URL?) -> Void = { data, live in
-            store.startDraft(imageData: data ?? PlaceholderPhoto.make(), liveVideo: data == nil ? nil : live)
+            store.startDraft(imageData: data ?? PlaceholderPhoto.make(), liveVideo: data == nil ? nil : live,
+                            fromCamera: data != nil)
             withAnimation(.easeIn(duration: 0.3)) { released = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                 camera.stop()

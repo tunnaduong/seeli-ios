@@ -203,7 +203,8 @@ struct PostView: View {
         store.draft.audience = .onlyMe
         store.draft.recipients = []
         store.commitDraft()
-        store.notice = t("post.timer.saved")
+        // Keep the app-lock notice if this photo just unlocked something.
+        store.notice = store.notice ?? t("post.timer.saved")
         store.path = []
     }
 

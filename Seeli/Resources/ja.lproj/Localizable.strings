@@ -426,3 +426,35 @@
 "post.timer.intro" = "今、感じたことを残してください。60秒以内";
 "post.timer.expiry" = "時間切れになった場合、入力した文章は自分だけのMemoryとして保存されます。";
 "post.timer.saved" = "残しました。";
+
+/* App lock */
+"lock.title" = "アプリロック";
+"lock.subtitle" = "撮ってから、見る";
+"lock.settings.row" = "Instagram・Facebookをロック";
+"lock.settings.hint" = "もう一度開くには、SEELIで新しい写真を撮ります。";
+"lock.on" = "オン";
+"lock.off" = "オフ";
+"lock.intro.title" = "まずは目の前の世界を";
+"lock.intro.body" = "選んだアプリをSEELIがロックします。使いたいときは、目の前のものを新しく1枚撮りましょう。しばらく開いたあと、自動でまたロックされます。";
+"lock.apps" = "ロックするアプリ";
+"lock.apps.pick" = "アプリを選ぶ";
+"lock.apps.count" = "%d件を選択中";
+"lock.apps.hint" = "おすすめ：Instagram、Facebook、TikTok、Threads。";
+"lock.duration" = "1枚で使える時間";
+"lock.minutes" = "%d分";
+"lock.duration.hint" = "時間が来ると、自動でまたロックされます。";
+"lock.toggle" = "アプリロックをオン";
+"lock.status.open" = "%@まで使えます";
+"lock.status.locked" = "ロック中。新しい写真を撮ると開きます。";
+"lock.takePhoto" = "撮ってロック解除";
+"lock.auth.title" = "スクリーンタイムが許可されていません";
+"lock.auth.body" = "アプリをロックするにはスクリーンタイムへのアクセスが必要です。次にアプリを選ぶときに許可できます。";
+"lock.unlocked" = "%@までロック解除";
+"lock.thisApp" = "このアプリ";
+"lock.shield.title" = "SEELIでロック中";
+"lock.shield.body" = "SEELIで新しい写真を撮ると、%@を%d分間使えます。";
+"lock.later" = "あとで";
+"lock.service.off" = "SEELIのユーザー補助がオフです。タップしてオンに。";
+"lock.disclosure.title" = "SEELIにアプリのロックを許可";
+"lock.disclosure.body" = "SEELIはAndroidのユーザー補助サービスを、どのアプリが開かれたかを知るためだけに使い、選んだアプリをロック画面で覆います。画面の内容を読んだり、入力を記録したり、この情報を外部に送信したりすることはありません。\n\n次の画面でSEELIを選んでオンにしてください。";
+"lock.disclosure.agree" = "同意して設定を開く";

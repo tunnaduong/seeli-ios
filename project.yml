@@ -8,8 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.4.1"
-    CURRENT_PROJECT_VERSION: "13"
+    MARKETING_VERSION: "1.5"
+    CURRENT_PROJECT_VERSION: "14"
 targets:
   Seeli:
     type: application
@@ -17,8 +17,12 @@ targets:
     sources:
       - path: Seeli
       - path: Shared
+      - path: AppLock
     dependencies:
       - target: SeeliWidget
+      - target: SeeliLockShield
+      - target: SeeliLockShieldAction
+      - target: SeeliLockMonitor
     info:
       path: Seeli/Info.plist
       properties:
@@ -37,6 +41,7 @@ targets:
       properties:
         com.apple.security.application-groups: [group.com.tunnaduong.seeli]
         com.apple.developer.applesignin: [Default]
+        com.apple.developer.family-controls: true
         aps-environment: development
     settings:
       base:
@@ -79,6 +84,87 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tunnaduong.seeli.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: 62H5L8QDTS
+
+  SeeliLockShield:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: LockShield
+      - path: AppLock
+    info:
+      path: LockShield/Info.plist
+      properties:
+        CFBundleDisplayName: SEELI
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedConfiguration.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldConfigurationExtension
+    entitlements:
+      path: LockShield/SeeliLockShield.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.tunnaduong.seeli]
+        com.apple.developer.family-controls: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tunnaduong.seeli.lockshield
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: 62H5L8QDTS
+
+  SeeliLockShieldAction:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: LockShieldAction
+      - path: AppLock
+    info:
+      path: LockShieldAction/Info.plist
+      properties:
+        CFBundleDisplayName: SEELI
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedConfiguration.shield-action-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldActionExtension
+    entitlements:
+      path: LockShieldAction/SeeliLockShieldAction.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.tunnaduong.seeli]
+        com.apple.developer.family-controls: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tunnaduong.seeli.lockaction
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: 62H5L8QDTS
+
+  SeeliLockMonitor:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: LockMonitor
+      - path: AppLock
+    info:
+      path: LockMonitor/Info.plist
+      properties:
+        CFBundleDisplayName: SEELI
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).LockMonitorExtension
+    entitlements:
+      path: LockMonitor/SeeliLockMonitor.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.tunnaduong.seeli]
+        com.apple.developer.family-controls: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tunnaduong.seeli.lockmonitor
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         SKIP_INSTALL: YES
