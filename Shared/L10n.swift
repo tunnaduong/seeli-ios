@@ -4,15 +4,32 @@ import Observation
 import WidgetKit
 #endif
 
+/// Same five languages and locales as the Android app (AppLanguage.kt).
 enum AppLanguage: String, CaseIterable, Codable, Identifiable {
-    case vi, ja
+    case vi, ja, en, ru, zh
 
     var id: String { rawValue }
+
+    /// Language code used in the string tables and API (`?lang=`, push `lang`).
+    var code: String { rawValue }
 
     var displayName: String {
         switch self {
         case .vi: return "Tiếng Việt"
         case .ja: return "日本語"
+        case .en: return "English"
+        case .ru: return "Русский"
+        case .zh: return "中文"
+        }
+    }
+
+    var shortName: String {
+        switch self {
+        case .vi: return "VI"
+        case .ja: return "日本"
+        case .en: return "EN"
+        case .ru: return "RU"
+        case .zh: return "中文"
         }
     }
 
@@ -20,6 +37,9 @@ enum AppLanguage: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .vi: return Locale(identifier: "vi_VN")
         case .ja: return Locale(identifier: "ja_JP")
+        case .en: return Locale(identifier: "en")
+        case .ru: return Locale(identifier: "ru_RU")
+        case .zh: return Locale(identifier: "zh_CN")
         }
     }
 }
@@ -41,7 +61,11 @@ final class L10n {
             language = lang
         } else {
             let preferred = Locale.preferredLanguages.first ?? ""
-            language = preferred.hasPrefix("ja") ? .ja : .vi
+            language = preferred.hasPrefix("ja") ? .ja
+                : preferred.hasPrefix("vi") ? .vi
+                : preferred.hasPrefix("ru") ? .ru
+                : preferred.hasPrefix("zh") ? .zh
+                : .en
         }
     }
 

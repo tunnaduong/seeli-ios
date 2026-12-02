@@ -26,8 +26,8 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         var seen = Set<String>()
         let unique = parts.filter { seen.insert($0).inserted }
         switch L10n.shared.language {
-        case .ja: return unique.joined()
-        case .vi: return unique.reversed().joined(separator: ", ")
+        case .ja, .zh: return unique.joined()
+        case .vi, .en, .ru: return unique.reversed().joined(separator: ", ")
         }
     }
 

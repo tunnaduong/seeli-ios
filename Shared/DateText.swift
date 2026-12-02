@@ -34,11 +34,22 @@ enum DateText {
             let yearText = year == 1 ? "元" : kanji(year)
             return "\(era.string(from: date))\(yearText)年\(kanji(c.month ?? 1))月\(kanji(c.day ?? 1))日"
         case .vi:
-            let f = DateFormatter()
-            f.locale = lang.locale
-            f.dateFormat = "EEEE, d 'tháng' M, yyyy"
-            return f.string(from: date).capitalizedFirst
+            return format(date, "EEEE, d 'tháng' M, yyyy", capitalize: true)
+        case .en:
+            return format(date, "EEEE, MMM d, yyyy")
+        case .ru:
+            return format(date, "EEEE, d MMMM yyyy", capitalize: true)
+        case .zh:
+            return format(date, "yyyy年M月d日 EEEE")
         }
+    }
+
+    private static func format(_ date: Date, _ pattern: String, capitalize: Bool = false) -> String {
+        let f = DateFormatter()
+        f.locale = lang.locale
+        f.dateFormat = pattern
+        let text = f.string(from: date)
+        return capitalize ? text.capitalizedFirst : text
     }
 
     /// Stamp used beside notes. ja: 十一月十八日 午後四時四十二分 / vi: 18 tháng 11 · 16:42
@@ -55,24 +66,33 @@ enum DateText {
             return "\(kanji(c.month ?? 1))月\(kanji(c.day ?? 1))日 \(ampm)\(kanji(h12))時\(minuteText)"
         case .vi:
             return String(format: "%d tháng %d · %02d:%02d", c.day ?? 1, c.month ?? 1, c.hour ?? 0, c.minute ?? 0)
+        case .en:
+            return format(date, "MMM d · HH:mm")
+        case .ru:
+            return format(date, "d MMM · HH:mm")
+        case .zh:
+            return String(format: "%d月%d日 · %02d:%02d", c.month ?? 1, c.day ?? 1, c.hour ?? 0, c.minute ?? 0)
         }
     }
 
     /// Long date for reunion screen.
     static func long(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.locale = lang.locale
         switch lang {
-        case .ja: f.dateFormat = "yyyy年M月d日"
-        case .vi: f.dateFormat = "d 'tháng' M, yyyy"
+        case .ja, .zh: return format(date, "yyyy年M月d日")
+        case .vi: return format(date, "d 'tháng' M, yyyy")
+        case .en: return format(date, "MMMM d, yyyy")
+        case .ru: return format(date, "d MMMM yyyy")
         }
-        return f.string(from: date)
     }
 
     static func monthTitle(year: Int, month: Int) -> String {
         switch lang {
-        case .ja: return "\(year)年 \(month)月"
+        case .ja, .zh: return "\(year)年 \(month)月"
         case .vi: return "Tháng \(month), \(year)"
+        case .en, .ru:
+            var c = DateComponents(); c.year = year; c.month = month; c.day = 1
+            let d = Calendar(identifier: .gregorian).date(from: c) ?? Date()
+            return format(d, "LLLL yyyy", capitalize: true)
         }
     }
 

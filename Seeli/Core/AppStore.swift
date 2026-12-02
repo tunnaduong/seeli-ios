@@ -158,7 +158,7 @@ final class AppStore {
         #else
         let env = "production"
         #endif
-        let lang = L10n.shared.language == .ja ? "ja" : "vi"
+        let lang = L10n.shared.language.code
         try? await api.request("PUT", "me/device", body: ["token": deviceToken, "env": env, "lang": lang])
     }
 

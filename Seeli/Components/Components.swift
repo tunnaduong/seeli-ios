@@ -73,9 +73,13 @@ struct EyeLogo: View {
     var color: Color = .seeliInk
 
     var body: some View {
-        Image(systemName: closed ? "eye.slash" : "eye")
-            .font(.system(size: size, weight: .light))
+        Image("SeeliMark")
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .frame(height: size)
             .foregroundStyle(color)
+            .opacity(closed ? 0.4 : 1)
     }
 }
 
@@ -201,7 +205,7 @@ struct LanguageSwitch: View {
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) { L10n.shared.setLanguage(lang) }
                 } label: {
-                    Text(lang == .vi ? "VI" : "日本")
+                    Text(lang.shortName)
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(current == lang ? .white : Color.seeliMuted)
                         .padding(.horizontal, 12)

@@ -440,12 +440,12 @@ struct SettingsView: View {
                     }
 
                     group(t("settings.legal")) {
-                        let ja = L10n.shared.language == .ja ? "?lang=ja" : ""
-                        Link(destination: URL(string: "https://seeli.cam/terms\(ja)")!) {
+                        let q = L10n.shared.language == .vi ? "" : "?lang=\(L10n.shared.language.code)"
+                        Link(destination: URL(string: "https://seeli.cam/terms\(q)")!) {
                             HStack { Text(t("settings.terms")); Spacer(); Image(systemName: "arrow.up.right").font(.system(size: 12)) }
                                 .foregroundStyle(Color.seeliInk).padding(.vertical, 4)
                         }
-                        Link(destination: URL(string: "https://seeli.cam/privacy\(ja)")!) {
+                        Link(destination: URL(string: "https://seeli.cam/privacy\(q)")!) {
                             HStack { Text(t("settings.privacyPolicy")); Spacer(); Image(systemName: "arrow.up.right").font(.system(size: 12)) }
                                 .foregroundStyle(Color.seeliInk).padding(.vertical, 4)
                         }

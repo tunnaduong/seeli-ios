@@ -258,6 +258,24 @@
 "notification.reply" = "%@ đã trả lời góc nhìn của bạn.";
 "notification.friend" = "%@ đã kết bạn với bạn.";
 
+/* ---- Widgets ---- */
+"home.question" = "Hôm nay, bạn đã nhìn thấy gì?";
+"widget.inline" = "Hôm nay bạn thấy gì?";
+"widget.reunion.title" = "Một khoảnh khắc đã quay lại";
+"widget.reunion.tap" = "Chạm để gặp lại";
+"widget.reunion.count" = "%d khoảnh khắc đang chờ bạn";
+"widget.sleeping" = "%d khoảnh khắc đang ngủ yên";
+"widget.sleeping.hint" = "Chúng sẽ quay lại vào lúc bạn không ngờ tới.";
+"widget.calm" = "Không có gì cần xem lúc này. Hãy nhìn quanh bạn.";
+"widget.wordsOfDay" = "Lời của ngày hôm ấy";
+"widget.words.empty" = "Những lời bạn để lại khi chụp ảnh sẽ xuất hiện ở đây.";
+"widget.signedOut" = "Mở SEELI để bắt đầu.";
+"widget.today.name" = "Hôm nay";
+"widget.today.desc" = "Chụp nhanh điều bạn thấy, và biết khi một khoảnh khắc quay lại.";
+"widget.words.name" = "Lời của ngày hôm ấy";
+"widget.words.desc" = "Một lời bạn từng để lại — không phải ảnh, mà là con chữ.";
+"widget.lock.desc" = "Nhắc bạn nhìn thế giới, và báo khi một khoảnh khắc quay lại.";
+
 /* 2026-11 social update */
 "common.done" = "Xong";
 "audience.close.desc" = "Chỉ những người bạn thân bạn đã đánh dấu";
@@ -354,6 +372,8 @@
 "settings.appearance.system" = "Theo máy";
 "settings.appearance.light" = "Sáng";
 "settings.appearance.dark" = "Tối";
+"settings.appearance.dynamic" = "Màu Material You";
+"settings.appearance.dynamic.hint" = "Lấy màu nhấn từ hình nền của bạn.";
 "error.google_unavailable" = "Không đăng nhập được bằng Google trên máy này. Hãy kiểm tra máy đã có tài khoản Google, thử lại sau, hoặc đăng nhập bằng email.";
 
 /* 2026-11-30: share tags, Live Photo, future note, posting limit, mute */
@@ -398,7 +418,10 @@
 "whatsnew.notify.body" = "Bấm vào thông báo bình luận là mở ngay bài viết, và bình luận mới hiện ra không cần mở lại app.";
 "whatsnew.limit.title" = "Thử nghiệm: vài khoảnh khắc mỗi ngày";
 "whatsnew.limit.body" = "Mỗi ngày bạn chia sẻ được 5 khoảnh khắc và lưu riêng 10 khoảnh khắc. Chúng mình sẽ hỏi ý kiến bạn sau một tuần.";
+"whatsnew.liveview.title" = "Live Photo từ iPhone";
+"whatsnew.liveview.body" = "Ảnh Live Photo của bạn bè dùng iPhone có nhãn LIVE. Giữ vào ảnh để xem chuyển động.";
 
+/* Post timer (iOS PostFlow) */
 "post.keep" = "Giữ lại";
 "post.timer.intro" = "Hãy ghi lại điều bạn vừa cảm nhận, trong vòng 60 giây.";
 "post.timer.expiry" = "Hết giờ, nội dung bạn đã viết sẽ được lưu vào MY MEMORIES, chỉ mình bạn xem được.";
