@@ -61,6 +61,11 @@ final class APIClient {
 
     var token: String? {
         get {
+            #if targetEnvironment(simulator)
+            // Simulator builds are ad-hoc signed without Keychain entitlements, so the Keychain refuses
+            // to store the token (-34018) and login never sticks. Simulator only; devices keep the Keychain.
+            return UserDefaults.standard.string(forKey: "seeli.token.simulator")
+            #else
             let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
                                         kSecAttrAccount as String: tokenAccount,
                                         kSecReturnData as String: true]
@@ -68,8 +73,12 @@ final class APIClient {
             guard SecItemCopyMatching(query as CFDictionary, &out) == errSecSuccess,
                   let data = out as? Data else { return nil }
             return String(data: data, encoding: .utf8)
+            #endif
         }
         set {
+            #if targetEnvironment(simulator)
+            UserDefaults.standard.set(newValue, forKey: "seeli.token.simulator")
+            #else
             let base: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
                                        kSecAttrAccount as String: tokenAccount]
             SecItemDelete(base as CFDictionary)
@@ -78,6 +87,7 @@ final class APIClient {
             add[kSecValueData as String] = Data(newValue.utf8)
             add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
             SecItemAdd(add as CFDictionary, nil)
+            #endif
         }
     }
 
