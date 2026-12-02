@@ -24,7 +24,7 @@ private struct CameraButton: View {
 private struct SignedOutView: View {
     var body: some View {
         VStack(spacing: 8) {
-            Image(systemName: "eye").font(.system(size: 22, weight: .light)).foregroundStyle(Color.seeliInk)
+            Image("SeeliMark").renderingMode(.template).resizable().scaledToFit().frame(height: 22).foregroundStyle(Color.seeliInk)
             Text("SEELI").font(.system(size: 16, weight: .bold)).tracking(1.5).foregroundStyle(Color.seeliInk)
             Text(t("widget.signedOut")).font(.system(size: 11)).foregroundStyle(Color.seeliMuted)
                 .multilineTextAlignment(.center)
@@ -96,7 +96,7 @@ struct TodayWidgetView: View {
             Link(destination: DeepLink.camera) {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 5) {
-                        Image(systemName: "eye").font(.system(size: 11))
+                        Image("SeeliMark").renderingMode(.template).resizable().scaledToFit().frame(height: 11)
                         Text("SEELI").font(.system(size: 12, weight: .bold)).tracking(1.2)
                     }
                     .foregroundStyle(Color.seeliInk)

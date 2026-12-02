@@ -48,6 +48,7 @@
 		F986307A9F25FEE3E5721276 /* SeeliApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F700F024E3F3E5B317F47AF2 /* SeeliApp.swift */; };
 		FC2C4E30B682D346E0F4A5BC /* VerticalText.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF9D216744D3BA5AE8BBE692 /* VerticalText.swift */; };
 		FE79B44DDF9A1A2F42671146 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8009344214D5DE504007327E /* HomeView.swift */; };
+		CE5058E7BBBE45AD9616D955 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AE6F2650FC3E7DC8B7D14B78 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -339,6 +340,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CE5058E7BBBE45AD9616D955 /* Assets.xcassets in Resources */,
 				AF6D406F1C5AF23E6792401A /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
