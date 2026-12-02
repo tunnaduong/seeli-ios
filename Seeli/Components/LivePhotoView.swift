@@ -79,12 +79,13 @@ struct LiveBadge: View {
 struct FullscreenPhoto: View {
     var image: UIImage
     var video: URL?
+    var onDismiss: (() -> Void)? = nil
 
     @State private var player: AVPlayer?
 
     var body: some View {
         ZStack {
-            ZoomableMedia(image: image, player: player)
+            ZoomableMedia(image: image, player: player, onDismiss: onDismiss)
             if video != nil {
                 VStack {
                     Spacer()
@@ -132,7 +133,7 @@ struct FullscreenPhotoCover: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             Color.black.ignoresSafeArea()
-            FullscreenPhoto(image: image, video: video).ignoresSafeArea()
+            FullscreenPhoto(image: image, video: video, onDismiss: { dismiss() }).ignoresSafeArea()
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 15, weight: .semibold))
@@ -153,17 +154,21 @@ struct FullscreenPhotoCover: View {
 struct ZoomableMedia: UIViewRepresentable {
     var image: UIImage
     var player: AVPlayer?
+    /// Called when the photo is dragged down (while not zoomed) far enough to close it.
+    var onDismiss: (() -> Void)?
 
     func makeUIView(context: Context) -> ZoomView {
         let view = ZoomView()
         view.imageView.image = image
         view.player = player
+        view.onDismiss = onDismiss
         return view
     }
 
     func updateUIView(_ view: ZoomView, context: Context) {
         if view.imageView.image !== image { view.imageView.image = image }
         view.player = player
+        view.onDismiss = onDismiss
     }
 }
 
@@ -178,9 +183,16 @@ final class ZoomView: UIScrollView, UIScrollViewDelegate {
         }
     }
 
+    /// Set by ZoomableMedia; runs after a downward swipe that closes the photo.
+    var onDismiss: (() -> Void)?
+    private var swiping = false
+
     init() {
         super.init(frame: .zero)
         delegate = self
+        // Swipe down to close: read the scroll view's own pan gesture, so it does not
+        // compete with panning or zooming. Only acts while the photo is at its fitted size.
+        panGestureRecognizer.addTarget(self, action: #selector(handleSwipe(_:)))
         minimumZoomScale = 1
         maximumZoomScale = 5
         bouncesZoom = true
@@ -215,6 +227,36 @@ final class ZoomView: UIScrollView, UIScrollViewDelegate {
     }
 
     func viewForZooming(in scrollView: UIScrollView) -> UIView? { imageView }
+
+    @objc private func handleSwipe(_ gesture: UIPanGestureRecognizer) {
+        guard zoomScale <= minimumZoomScale + 0.001 else { return }
+        let t = gesture.translation(in: self)
+        switch gesture.state {
+        case .changed:
+            // Start only for a mostly vertical, downward drag.
+            if !swiping {
+                guard t.y > 8, abs(t.x) < t.y else { return }
+                swiping = true
+            }
+            let drop = max(0, t.y)
+            transform = CGAffineTransform(translationX: 0, y: drop)
+            backgroundColor = .black.withAlphaComponent(max(0.25, 1 - drop / 400))
+        case .ended, .cancelled:
+            guard swiping else { return }
+            swiping = false
+            let velocity = gesture.velocity(in: self).y
+            if t.y > 120 || velocity > 900 {
+                onDismiss?()
+            } else {
+                UIView.animate(withDuration: 0.25) {
+                    self.transform = .identity
+                    self.backgroundColor = .black
+                }
+            }
+        default:
+            break
+        }
+    }
 
     @objc private func toggleZoom(_ gesture: UITapGestureRecognizer) {
         if zoomScale > minimumZoomScale {

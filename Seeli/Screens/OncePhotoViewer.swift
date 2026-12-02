@@ -65,7 +65,7 @@ struct OncePhotoViewer: View {
             Color.black.ignoresSafeArea()
             // Hidden while inactive so the app-switcher snapshot never holds the photo.
             if let image = store.onceImages[post.id], scenePhase == .active {
-                ScreenshotShield { FullscreenPhoto(image: image, video: store.onceLive[post.id]) }
+                ScreenshotShield { FullscreenPhoto(image: image, video: store.onceLive[post.id], onDismiss: { dismiss() }) }
                     .ignoresSafeArea()
             }
             VStack {
