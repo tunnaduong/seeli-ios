@@ -347,6 +347,8 @@ final class AppStore {
     // MARK: Sync
 
     /// Pull everything from the server and flush the outbox.
+    /// On the main actor so the isSyncing check cannot race (several refreshes used to run at once).
+    @MainActor
     func refresh() async {
         guard isLoggedIn else { return }
         if isSyncing { refreshQueued = true; return }
@@ -358,7 +360,8 @@ final class AppStore {
                 Task { await refresh() }
             }
         }
-        await flushOutbox()
+        // Uploads run on their own: a slow photo upload must never hold up the lists (or pull-to-refresh).
+        Task { await flushOutbox() }
         async let meReq = try? api.request("GET", "me", as: UserAccount.self)
         async let momentsReq = try? api.request("GET", "moments", as: [Moment].self)
         async let friendsReq = try? api.request("GET", "friends", as: [Friend].self)
@@ -391,9 +394,20 @@ final class AppStore {
     /// the gesture can't cancel (a cancelled refresh used to drop every request).
     func pullRefresh() async {
         await Task { @MainActor in
-            while isSyncing { try? await Task.sleep(for: .milliseconds(150)) }
+            // Wait for a sync in flight, but never longer than its requests can take.
+            let deadline = Date().addingTimeInterval(35)
+            while isSyncing && Date() < deadline { try? await Task.sleep(for: .milliseconds(150)) }
+            if isSyncing { return }
             await refresh()
         }.value
+    }
+
+    /// Back in the foreground: fresh connections, then sync (which also retries waiting uploads).
+    @MainActor
+    func becameActive() async {
+        api.resetConnections()
+        refreshClock()
+        await refresh()
     }
 
     private func rescheduleNotifications() {
@@ -453,13 +467,28 @@ final class AppStore {
         }
     }
 
-    private var flushing = false
+    /// When the running flush started. A flush stuck past the upload timeout no longer blocks new ones
+    /// (a hung upload used to leave photos "waiting to upload" until the app was killed).
+    @ObservationIgnored private var flushStartedAt: Date?
+    @ObservationIgnored private var flushGeneration = 0
 
+    @MainActor
     func flushOutbox() async {
-        guard isLoggedIn, !flushing else { return }
-        flushing = true
-        defer { flushing = false }
+        guard isLoggedIn, !outbox.isEmpty else { return }
+        if let started = flushStartedAt, Date().timeIntervalSince(started) < 150 { return }
+        flushStartedAt = Date()
+        flushGeneration += 1
+        let generation = flushGeneration
+        // Keep going for a little while if the phone is locked right after posting.
+        let background = BackgroundTask.begin("seeli.upload")
+        defer {
+            background.end()
+            if flushGeneration == generation { flushStartedAt = nil }
+        }
         for p in outbox {
+            // A newer flush took over (this one was considered stuck): stop here.
+            guard flushGeneration == generation else { return }
+            guard outbox.contains(where: { $0.id == p.id }) else { continue }
             let file = Self.outboxDir.appendingPathComponent("\(p.id).jpg")
             guard let jpeg = try? Data(contentsOf: file) else {
                 outbox.removeAll { $0.id == p.id }

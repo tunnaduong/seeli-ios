@@ -15,8 +15,7 @@ struct SeeliApp: App {
                 .preferredColorScheme(store.colorScheme)
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
-                        store.refreshClock()
-                        Task { await store.refresh() }
+                        Task { await store.becameActive() }
                     }
                     if phase == .background { store.updateWidgets(); store.forgetOncePhotos() }
                 }

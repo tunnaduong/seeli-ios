@@ -21,6 +21,8 @@ final class APIClient {
 
     private static let overrideKey = "seeli.apiURL"
     private let session: URLSession
+    /// Photo uploads get their own connections, so a slow upload never holds up the lists or comments.
+    private let uploadSession: URLSession
     private let decoder: JSONDecoder = {
         let d = JSONDecoder()
         d.dateDecodingStrategy = .iso8601
@@ -28,10 +30,26 @@ final class APIClient {
     }()
 
     private init() {
+        // A hard cap on the whole request (timeoutIntervalForResource, default 7 days), not only on silence:
+        // after the app was suspended or the phone changed network, a pooled connection can be dead without
+        // iOS noticing, and requests on it used to hang (spinning refresh, comments never loading).
         let cfg = URLSessionConfiguration.default
         cfg.timeoutIntervalForRequest = 20
+        cfg.timeoutIntervalForResource = 30
         cfg.waitsForConnectivity = false
         session = URLSession(configuration: cfg)
+
+        let up = URLSessionConfiguration.default
+        up.timeoutIntervalForRequest = 30
+        up.timeoutIntervalForResource = 120
+        up.waitsForConnectivity = false
+        uploadSession = URLSession(configuration: up)
+    }
+
+    /// Back in the foreground: start on fresh connections instead of ones that may have died meanwhile.
+    func resetConnections() {
+        session.flush {}
+        uploadSession.flush {}
     }
 
     // MARK: Server URL
@@ -120,7 +138,6 @@ final class APIClient {
         let boundary = "seeli-\(UUID().uuidString)"
         var req = URLRequest(url: baseURL.appendingPathComponent("moments"))
         req.httpMethod = "POST"
-        req.timeoutInterval = 120
         req.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
 
         var body = Data()
@@ -146,10 +163,11 @@ final class APIClient {
         }
         body.append("\r\n--\(boundary)--\r\n".data(using: .utf8)!)
         req.httpBody = body
-        return try await send(req, as: Moment.self)
+        return try await send(req, as: Moment.self, on: uploadSession)
     }
 
-    private func send<T: Decodable>(_ request: URLRequest, as type: T.Type) async throws -> T {
+    private func send<T: Decodable>(_ request: URLRequest, as type: T.Type, on custom: URLSession? = nil) async throws -> T {
+        let session = custom ?? self.session
         var req = request
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         if let token { req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
@@ -172,6 +190,26 @@ final class APIClient {
         } catch {
             throw APIError(code: "generic", status: status)
         }
+    }
+}
+
+/// A few extra seconds of run time while the app goes to the background (e.g. finishing an upload).
+@MainActor
+final class BackgroundTask {
+    private var id: UIBackgroundTaskIdentifier = .invalid
+
+    static func begin(_ name: String) -> BackgroundTask {
+        let task = BackgroundTask()
+        task.id = UIApplication.shared.beginBackgroundTask(withName: name) { [weak task] in
+            MainActor.assumeIsolated { task?.end() }
+        }
+        return task
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
     }
 }
 
